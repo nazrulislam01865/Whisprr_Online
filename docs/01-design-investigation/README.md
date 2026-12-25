@@ -1,6 +1,6 @@
 # Phase 1: Design investigation
 
-**Status:** ready for owner review
+**Status:** approved by the owner on 2026-12-25
 
 This phase records what the supplied designs show, what they imply, and what they leave out. It does not set final requirements or choose technology; those belong to Phases 2 to 4.
 

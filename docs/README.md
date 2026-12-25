@@ -6,7 +6,7 @@ Whisprr Online is a chat application in its planning stage. This folder holds th
 
 | Phase | Topic | Status |
 |---|---|---|
-| 1 | [Design investigation](01-design-investigation/README.md) | Ready for review |
+| 1 | [Design investigation](01-design-investigation/README.md) | Approved 2026-12-25 |
 | 2 | Requirements engineering | Not started |
 | 3 | Technical research | Not started |
 | 4 | System architecture | Not started |
@@ -19,6 +19,7 @@ Whisprr Online is a chat application in its planning stage. This folder holds th
 | D-01 | 2026-12-25 | "Luma", the name in the design files, is a placeholder. The product name is Whisprr Online. | Owner |
 | D-02 | 2026-12-25 | The first platforms are Android and web. | Owner |
 | D-03 | 2026-12-25 | Phase 1 follows the standard design investigation scope, as no dedicated prompt was supplied. | Owner |
+| D-04 | 2026-12-25 | Phase 1 is approved. | Owner |
 
 ## Working rules
 
