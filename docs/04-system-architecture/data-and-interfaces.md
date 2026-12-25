@@ -1,0 +1,109 @@
+# Data and interfaces
+
+## Where data lives
+
+| Data | Location | Readable by the server | Kept until |
+|---|---|---|---|
+| Message text and reaction emoji | Synapse, encrypted | No | Deleted from the chat |
+| Attachments | Object storage, encrypted | No | Their message is deleted |
+| Encrypted key backup | Synapse, encrypted | No | Recovery is turned off or the account is deleted |
+| Chat members, group names and photos, sender, time | Synapse | Yes | The chat no longer exists |
+| Read receipts | Synapse | Yes | The chat no longer exists |
+| Phone number | Whisprr service, encrypted field | Yes, by the service | Account deletion |
+| Name, username, bio, photo | Whisprr service | Yes | Account deletion |
+| Contacts, blocks, privacy settings | Whisprr service | Yes | Removed by the user or account deletion |
+| Last active time | Whisprr service, latest value only | Yes | Replaced by the next value |
+| Reported content | Whisprr service, encrypted field | Yes, by reviewers | 180 days after the case closes |
+| Staff and security records | Whisprr service | Yes | 12 months |
+| Readable messages, search index, keys | User's devices | Not on the server | Removed by the user or on log-out |
+
+Names and photos are kept in the Whisprr service, not in Matrix profiles, because Matrix shows a profile to everyone the user shares a chat with. This lets the privacy settings work.
+
+## Whisprr service data model
+
+```mermaid
+erDiagram
+  ACCOUNT ||--|| PROFILE : has
+  ACCOUNT ||--|| PRIVACY_SETTINGS : has
+  ACCOUNT ||--o{ USERNAME_HISTORY : held
+  ACCOUNT ||--o{ LINKED_DEVICE : uses
+  ACCOUNT ||--o{ CONTACT : lists
+  ACCOUNT ||--o{ BLOCK : sets
+  ACCOUNT ||--o{ REPORT : files
+  REPORT ||--o{ REPORT_ITEM : contains
+  REPORT ||--o{ STAFF_ACTION : leads_to
+  STAFF_USER ||--o{ STAFF_ACTION : takes
+  ACCOUNT {
+    uuid id
+    string matrix_id
+    bytes phone_encrypted
+    bytes phone_lookup
+    bytes pin_hash
+    string status
+  }
+  PROFILE {
+    string username
+    string display_name
+    string bio
+    string photo_ref
+  }
+  PRIVACY_SETTINGS {
+    enum last_seen
+    enum photo
+    enum phone
+    enum group_invites
+  }
+  LINKED_DEVICE {
+    string session_ref
+    string name
+    datetime last_active
+  }
+```
+
+- **Phone lookup** is a keyed code that finds an account without storing the number in readable form. It helps if the database alone leaks. It does not protect against someone who also has the key.
+- **SMS codes** are kept only as a hash, expire after 5 minutes and are deleted after use.
+- **Contact matching** compares numbers in memory. Numbers that do not match are never written to disk or logs.
+
+## Message formats
+
+| Content | Matrix form |
+|---|---|
+| Text, photo, file, voice message, reply | Standard encrypted messages |
+| Reaction | Whisprr Online format: the emoji is encrypted, while the link to the message is visible |
+| Delivered signal | Whisprr Online encrypted device-to-device message |
+| Delete for everyone | Standard removal |
+| Pin, mute, archive | Standard per-user chat settings, visible to the server |
+
+Custom formats use the product's own prefix and a version number, so old apps can ignore what they do not understand. The link in a reaction stays visible so that the server does not treat reactions as new messages and wake phones needlessly.
+
+## Whisprr service API
+
+JSON over HTTPS, versioned under `/v1`, and described in an OpenAPI file from which app code is generated. Requests use the session from the authentication service.
+
+| Group | Main operations |
+|---|---|
+| `/v1/registration` | Request a code, verify it, get a login ticket |
+| `/v1/account` | View, change number, set PIN, delete |
+| `/v1/web-deletion` | Delete an account without the app |
+| `/v1/profile`, `/v1/usernames` | Edit own profile, check a name, find an exact username |
+| `/v1/people` | View profiles in a batch, filtered by privacy rules |
+| `/v1/contacts`, `/v1/contacts/match` | List, add, remove, match, erase matching data |
+| `/v1/blocks`, `/v1/privacy` | Read and change |
+| `/v1/presence` | Report activity, read last seen for allowed people |
+| `/v1/devices` | List, name and remove linked browsers |
+| `/v1/media/cleanup` | Ask for the user's own deleted attachments to be removed |
+| `/v1/reports` | File a report, view its outcome |
+| `/internal/policy` | Used only by the policy module |
+| `/staff/v1` | Used only by the staff console |
+
+### Rules for every endpoint
+
+- Errors use a stable code, a plain message and a request ID.
+- Changes that could be repeated accept a unique key, so a retry has no extra effect.
+- Limits apply by account, device, network address and, for SMS, phone number.
+- Responses do not reveal whether a phone number is registered, except through contact matching, which is limited.
+- Lists are returned in pages.
+
+### If the policy check is unavailable
+
+The policy module keeps recent answers briefly. If the Whisprr service is down, messages in existing chats continue, while new invitations and group additions are refused with "try again". This protects people's privacy settings without stopping conversations.

@@ -49,5 +49,6 @@ Original pages for grades B and C could not be opened from the research environm
 | S-35 | B | Google Play account deletion | [Google Play Help](https://support.google.com/googleplay/android-developer/answer/13327111) |
 | S-36 | B | Google Play child safety and user content | [Child safety](https://support.google.com/googleplay/android-developer/answer/14747720), [User content](https://support.google.com/googleplay/android-developer/answer/9876937) |
 | S-37 | B | Android developer verification | [Android Developers](https://developer.android.com/developer-verification/guides) |
+| S-38 | A | Synapse 1.167.1 documentation: hooks, closed network, media, removal and erasure (added in Phase 4) | [Synapse package](https://pypi.org/project/matrix-synapse/) |
 
 The exchange rate used is about BDT 123 to the US dollar, from mid-2026 figures.
