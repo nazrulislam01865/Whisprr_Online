@@ -1,10 +1,10 @@
 # Impact and prototypes
 
-## Proposed requirement changes
+## Requirement changes
 
-These apply only if the owner approves the recommended direction. Phase 2 documents have not been changed.
+The owner accepted these with the Matrix direction on 2026-12-25 (D-16). The Phase 2 documents have been updated.
 
-| ID | Affects | Proposed change | Effect on users |
+| ID | Affects | Change | Effect on users |
 |---|---|---|---|
 | CR-01 | FR-DEV-04, FR-DEV-05, NFR-PER-06 | History loads from encrypted server storage, unlocked by keys from the phone, instead of being sent by the phone | Faster linking; the phone need not stay connected |
 | CR-02 | AS-08, BR-29, data table | Encrypted messages stay on the server until the user or chat deletes them, instead of for up to 30 days | History is reliable, but the service holds more encrypted data |
@@ -58,10 +58,10 @@ Phase 5 will schedule this work.
 
 ## New questions
 
-| ID | Priority | Question | Needed by |
+| ID | Priority or outcome | Question | Needed by |
 |---|---|---|---|
-| Q-23 | High | Is Matrix accepted as the direction, including what the server can see? | Phase 4 |
-| Q-24 | High | May encrypted messages stay on the server until deleted? | Phase 4 |
-| Q-25 | High | Is a prototype stage approved before full development? | Phase 5 |
+| Q-23 | Answered: yes (D-14) | Is Matrix accepted as the direction, including what the server can see? | Phase 4 |
+| Q-24 | Answered: yes (D-15) | May encrypted messages stay on the server until deleted? | Phase 4 |
+| Q-25 | Assumed yes (AS-17) | Is a prototype stage approved before full development? | Phase 5 |
 | Q-26 | Medium | Should users get a generated recovery key, choose a password, or have both options? | Phase 4 |
 | Q-27 | High | Who will provide Bangladeshi legal advice, and when? | Phase 4 approval |

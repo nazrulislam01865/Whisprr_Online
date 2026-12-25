@@ -8,8 +8,8 @@ Whisprr Online is a chat application in its planning stage. This folder holds th
 |---|---|---|
 | 1 | [Design investigation](01-design-investigation/README.md) | Approved 2026-12-25 |
 | 2 | [Requirements engineering](02-requirements/README.md) | Approved 2026-12-25 |
-| 3 | [Technical research](03-technical-research/README.md) | Ready for review |
-| 4 | System architecture | Not started |
+| 3 | [Technical research](03-technical-research/README.md) | Approved 2026-12-25 |
+| 4 | System architecture | In progress |
 | 5 | Development roadmap | Not started |
 
 ## Decision log
@@ -29,6 +29,9 @@ Whisprr Online is a chat application in its planning stage. This folder holds th
 | D-11 | 2026-12-25 | People are found by optional phone contact matching and by username. | Owner |
 | D-12 | 2026-12-25 | The first release is for Bangladesh, with expansion to other countries planned for. | Owner |
 | D-13 | 2026-12-25 | Phase 2 is approved. Its assumptions stand until changed. | Owner |
+| D-14 | 2026-12-25 | Phase 3 is approved. Whisprr Online will be built on Matrix, subject to the prototypes. | Owner |
+| D-15 | 2026-12-25 | Encrypted messages may stay on the server until deleted. | Owner |
+| D-16 | 2026-12-25 | Requirement changes CR-01 to CR-08 are accepted. | Owner |
 
 ## Working rules
 

@@ -11,7 +11,7 @@ How well the product must work. All are *Must* unless marked otherwise. Numeric 
 | NFR-SEC-03 | Stealing one message key does not expose earlier messages, and security recovers after a temporary compromise. | Protocol analysis |
 | NFR-SEC-04 | All network traffic is encrypted in transit. | Automated configuration tests |
 | NFR-SEC-05 | Encryption keys on Android are protected by the system's secure storage. Message data on every device is encrypted at rest where the platform allows. | Code review; device tests |
-| NFR-SEC-06 | The recovery password is never sent to the server in a form that reveals it, and offline guessing of a stolen backup is made very costly. | Security review |
+| NFR-SEC-06 | The recovery key is never sent to the server, and is strong enough that stolen data cannot be unlocked by guessing. | Security review |
 | NFR-SEC-07 | Sign-in, SMS, username search and contact matching are rate-limited against guessing, bulk lookup and SMS fraud. | Abuse tests |
 | NFR-SEC-08 | The web app is protected against injected scripts, because code running in the page could read messages. | Security headers; penetration test |
 | NFR-SEC-09 | Staff access uses multi-factor sign-in, least privilege and an audit trail. | Access review |
@@ -37,7 +37,7 @@ Measured on a mid-range Android phone over a typical 4G connection.
 | NFR-PER-03 | Time to open the app to a usable Chats screen | Under 3 seconds |
 | NFR-PER-04 | Time to open a chat with 10,000 messages | Under 1 second |
 | NFR-PER-05 | Local search across 50,000 messages | Under 1 second (Should) |
-| NFR-PER-06 | Full history transfer of 50,000 text messages to a browser, excluding attachments | Under 5 minutes on Wi-Fi |
+| NFR-PER-06 | Time to load a full history of 50,000 text messages in a newly linked browser, excluding attachments | Under 5 minutes on Wi-Fi |
 
 ## Reliability
 

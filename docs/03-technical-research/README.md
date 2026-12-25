@@ -1,6 +1,6 @@
 # Phase 3: Technical research
 
-**Status:** ready for owner review
+**Status:** approved by the owner on 2026-12-25, including the Matrix direction
 
 This phase compares ways to build what [Phase 2](../02-requirements/README.md) requires, starting with the hardest parts: encryption, full web history and backup. It recommends a direction. Phase 4 will turn an approved direction into a detailed architecture.
 
@@ -45,7 +45,9 @@ Library facts were read directly from the published packages on 25 December 2026
 
 No software was built or tested in this phase.
 
-## Decisions needed
+## Decisions requested
+
+Q-23 and Q-24 were accepted on approval. Q-25 and Q-17 were not answered directly, so the recommended answers stand as assumptions (AS-16, AS-17).
 
 | ID | Decision | Recommended answer |
 |---|---|---|

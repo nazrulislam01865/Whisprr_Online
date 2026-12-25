@@ -1,6 +1,6 @@
 # Phase 2: Requirements engineering
 
-**Status:** approved by the owner on 2026-12-25
+**Status:** approved by the owner on 2026-12-25, and updated the same day with the [changes accepted in Phase 3](../03-technical-research/impact-and-prototypes.md#requirement-changes)
 
 This phase turns the [Phase 1 findings](../01-design-investigation/README.md) and the owner's decisions into testable requirements. It does not choose technology; that belongs to Phases 3 and 4.
 
@@ -10,7 +10,7 @@ The first release is a private messaging app for Bangladesh: an Android app and 
 
 | Item | Count |
 |---|---|
-| Functional requirements | 112: 89 Must, 19 Should, 4 Could |
+| Functional requirements | 112: 90 Must, 18 Should, 4 Could |
 | Quality requirements | 41 |
 | User stories | 22 |
 
@@ -36,7 +36,7 @@ Leaving out calls saves considerable work, but encryption, full web history and 
 | D-07 | End-to-end encryption from launch |
 | D-08 | Web sign-in by scanning a QR code from the Android app |
 | D-09 | Full message history on linked browsers |
-| D-10 | Encrypted backup at launch, protected by a recovery password |
+| D-10 | Encrypted backup at launch; since D-16, this protects message keys with a recovery key |
 | D-11 | People are found by optional contact matching and by username |
 | D-12 | Bangladesh first, with later expansion planned for |
 

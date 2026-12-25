@@ -31,8 +31,8 @@ Requirements for the first release. Each describes behaviour that can be tested,
 | FR-DEV-01 | A signed-in Android user can link a browser by scanning a QR code shown on the web app. | Must | F-08, G-11, D-08 |
 | FR-DEV-02 | The QR code expires and refreshes automatically, and works once only. | Must | F-08 |
 | FR-DEV-03 | The phone asks the user to confirm before linking, and asks for the phone's screen lock if one is set. | Must | F-08 |
-| FR-DEV-04 | After linking, the phone transfers the full message history to the browser, encrypted end to end. | Must | F-08, D-09 |
-| FR-DEV-05 | The browser shows transfer progress, can be used for new messages meanwhile, and resumes after an interruption. | Must | F-08, D-09 |
+| FR-DEV-04 | After linking, the browser loads the full message history from encrypted server storage, unlocked by keys passed securely from the phone. | Must | F-08, D-09, D-15 |
+| FR-DEV-05 | The browser shows loading progress, can be used for new messages meanwhile, and resumes after an interruption. | Must | F-08, D-09 |
 | FR-DEV-06 | Once linked, the browser sends and receives messages even when the phone is offline. | Must | F-08 |
 | FR-DEV-07 | Messages, read status, chat changes and shared settings stay in step across a user's devices. | Must | F-08 |
 | FR-DEV-08 | A user can see all linked devices, with name and last activity, and remove any of them. | Must | F-08, G-11 |
@@ -49,7 +49,7 @@ Requirements for the first release. Each describes behaviour that can be tested,
 | FR-CHT-03 | A user can filter chats by All, Unread and Groups. | Must | F-10 |
 | FR-CHT-04 | A user can pin and unpin chats. Pinned chats appear once, above the others. | Should | F-11, G-23 |
 | FR-CHT-05 | A user can search chats and people by name. | Must | F-12 |
-| FR-CHT-06 | A user can search the full text of messages held on the device they are using. | Should | F-13 |
+| FR-CHT-06 | A user can search the full text of their messages on Android. | Should | F-13 |
 | FR-CHT-07 | A user can delete a chat from their own devices. | Must | F-14, G-23 |
 | FR-CHT-08 | A user can mute a chat for a set time or until they unmute it. | Should | F-14, G-22 |
 | FR-CHT-09 | A user can archive and unarchive a chat. | Could | F-14, G-23 |
@@ -62,7 +62,7 @@ Requirements for the first release. Each describes behaviour that can be tested,
 |---|---|---|---|
 | FR-MSG-01 | A user can exchange text and emoji in one-to-one chats. | Must | F-15 |
 | FR-MSG-02 | A user can exchange text and emoji in group chats. | Must | F-16 |
-| FR-MSG-03 | All message content, including attachments and reactions, is end-to-end encrypted in every chat. | Must | F-15, F-16, D-07 |
+| FR-MSG-03 | Message text, attachments and the emoji in reactions are end-to-end encrypted in every chat. The server can still see that a reaction was made. | Must | F-15, F-16, D-07 |
 | FR-MSG-04 | Each sent message shows its state: sending, sent, delivered, read or failed. | Must | F-21, G-16 |
 | FR-MSG-05 | Messages written offline are queued and sent in order when the connection returns. | Must | G-13, G-16 |
 | FR-MSG-06 | A failed message can be retried or deleted, and retrying never creates a duplicate. | Must | G-16 |
@@ -133,19 +133,21 @@ Requirements for the first release. Each describes behaviour that can be tested,
 | FR-PRV-08 | Authorised staff can review reports and warn, suspend or ban accounts. Every action is recorded. | Must | F-49 |
 | FR-PRV-09 | Staff can never read messages that a user has not reported. | Must | D-07 |
 | FR-PRV-10 | A suspended user is told why and how to appeal. | Should | F-49 |
+| FR-PRV-11 | The service publishes its child safety standards and names a contact for child safety concerns. | Must | D-16 |
 
 ## Backup and recovery
 
 | ID | Requirement | Priority | Source |
 |---|---|---|---|
-| FR-BAK-01 | A user can turn on an encrypted backup protected by a recovery password. | Must | D-10 |
-| FR-BAK-02 | Before finishing, the app explains that nobody can reset the password, and asks the user to enter it again. | Must | D-10 |
-| FR-BAK-03 | Backups run automatically, show when they last succeeded, and can be started by hand. | Must | D-10 |
-| FR-BAK-04 | A user can limit backups to Wi-Fi. | Should | D-10 |
-| FR-BAK-05 | On a new phone, a user can restore their backup after verifying their number and entering the recovery password. | Must | D-10 |
-| FR-BAK-06 | A wrong password, interrupted restore or missing backup shows a clear next step and never damages the backup. | Must | D-10 |
-| FR-BAK-07 | A user who still has their phone can change the recovery password. | Must | D-10 |
-| FR-BAK-08 | A user can turn backup off and delete it from the server. | Must | D-10 |
+| FR-BAK-01 | A user can turn on recovery, which stores an encrypted copy of their message keys protected by a recovery key. | Must | D-10, D-16 |
+| FR-BAK-02 | Before finishing, the app explains that nobody can replace a lost recovery key, helps the user save it, and checks that they have. | Must | D-10, D-16 |
+| FR-BAK-03 | New message keys are backed up automatically, and the app shows whether recovery is working. | Must | D-10, D-16 |
+| FR-BAK-05 | On a new phone, a user can recover their messages and attachments after verifying their number and entering the recovery key. | Must | D-10, D-16 |
+| FR-BAK-06 | A wrong key, interrupted recovery or missing backup shows a clear next step and never damages the stored data. | Must | D-10 |
+| FR-BAK-07 | A user who still has a signed-in device can replace the recovery key, and the old one stops working. | Must | D-10, D-16 |
+| FR-BAK-08 | A user can turn recovery off and delete the stored keys from the server. | Must | D-10 |
+
+FR-BAK-04 (Wi-Fi only backup) was withdrawn in Phase 3 because key backups are very small.
 
 ## Notifications
 

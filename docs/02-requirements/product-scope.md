@@ -9,7 +9,7 @@ Whisprr Online is a private chat app for friends, families and small groups. It 
 1. People can sign up with a phone number and start chatting with someone they know within a few minutes.
 2. Messages are readable only by the people in the chat.
 3. A linked browser shows the same chats and full history as the phone.
-4. Someone who loses their phone can recover their messages if they set up a backup and still have their recovery password.
+4. Someone who loses their phone can recover their messages if they turned on recovery and still have their recovery key.
 5. The product can expand to other countries and languages without a rebuild.
 
 Proposed measures are sign-up completion, share of new users who send a message on their first day, users returning after 7 and 30 days, message delivery success, and crash-free use. Targets need the owner's input (Q-08). Measurement must not collect message content.
@@ -32,7 +32,7 @@ Proposed measures are sign-up completion, share of new users who send a message 
 - One-to-one and group chats, end-to-end encrypted
 - Text, photos, files, voice messages and reactions
 - Contact matching, username search and invitations
-- Full history on linked browsers, and an encrypted backup
+- Full history on linked browsers, and message recovery with a recovery key
 - Privacy, blocking, reporting, notifications and appearance settings
 - Basic staff tools for abuse reports
 
@@ -49,6 +49,7 @@ Proposed measures are sign-up completion, share of new users who send a message 
 | L-07 | Video messages with in-app playback | None |
 | L-08 | iOS app, or another way to join without Android | None |
 | L-09 | Launch in further countries and languages | F-06 |
+| L-10 | Full-text message search on the web | F-13 |
 
 ## Not planned
 
@@ -66,4 +67,4 @@ Proposed measures are sign-up completion, share of new users who send a message 
 | Hide "Silence unknown callers" | 18 |
 | Add username setup | 04 |
 | Add phone number visibility | 18 |
-| Add new screens for linked devices, QR linking, backup, recovery and safety checks | New |
+| Add new screens for linked devices, QR linking, recovery and safety checks | New |

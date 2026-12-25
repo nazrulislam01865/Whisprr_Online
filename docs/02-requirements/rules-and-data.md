@@ -66,13 +66,14 @@ End-to-end encryption hides message content from the server, but not every fact 
 
 | Data | Can the server read it? | Kept for |
 |---|---|---|
-| Message text, attachments, reactions | No | Until delivered to all the recipient's devices, up to 30 days (assumed) |
-| Message backup | No | Until replaced or deleted by the user |
+| Message text, attachments and the emoji in reactions | No | Until deleted from the chat |
+| Encrypted copy of message keys, for recovery | No | Until replaced or deleted by the user |
 | Phone number, username, account status | Yes | Life of the account |
 | Display name, bio, profile and group photos | To be decided in Phase 4 | Life of the account or group |
 | Contact matching data | Limited, protected form; method to be decided in Phase 3 | Until matching is turned off |
 | Contact list, block list, privacy settings | Yes, where needed to apply the rules | Life of the account |
-| Who messages whom, when, and group membership | Partly; to be minimised in Phase 4 | Only as long as needed to run the service |
+| Chat membership, group names, and the sender, time and approximate size of each message | Yes | As long as the message or chat exists |
+| That someone reacted to or read a message | Yes, unless read receipts are off | As long as the message exists |
 | Linked devices and last activity | Yes | Until the device is removed |
 | Reported messages | Yes, only what the reporter shares | 180 days after the case closes (assumed) |
 | Security and staff action records | Yes | 12 months (assumed) |
@@ -82,4 +83,4 @@ End-to-end encryption hides message content from the server, but not every fact 
 | BR-26 | Deleting an account signs out all devices at once and removes its server data and backup within 30 days. Only records needed for safety or by law are kept (assumed). |
 | BR-27 | Messages already delivered to other people stay on their devices, shown as from a deleted account. |
 | BR-28 | Message content, phone numbers, codes and passwords never appear in logs or analytics. |
-| BR-29 | A message not collected within the holding period is removed from the server. It stays marked as sent on the sender's device, and the recipient is told that some messages have expired. |
+| BR-29 | Encrypted messages and attachments stay on the server until they are deleted from the chat, so that linked devices and recovery can use them. |

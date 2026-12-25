@@ -25,8 +25,8 @@ As a returning user, I want to keep my account on a new phone.
 
 - Given my number is verified, then I keep my profile, contacts and groups, and my old phone is signed out.
 - Given I set a PIN, when I verify by SMS, then I must also enter the PIN.
-- Given I have a backup, when I enter the correct recovery password, then my messages are restored.
-- Given I have no backup or forgot the password, then I can carry on without old messages, after a clear explanation.
+- Given I turned on recovery, when I enter the correct recovery key, then my messages are restored.
+- Given I did not turn on recovery or lost the key, then I can carry on without old messages, after a clear explanation.
 - Given I start using the new phone, then my contacts see that my security code changed.
 
 ### US-03 Manage my account
@@ -59,11 +59,11 @@ As a computer user, I want all my earlier messages in the browser.
 
 **Requirements:** FR-DEV-04, FR-DEV-05, FR-DEV-06, FR-DEV-07
 
-- Given a newly linked browser, then history transfers from my phone and I can see progress.
-- Given the transfer is under way, then I can still send and receive new messages.
-- Given the connection drops, when it returns, then the transfer resumes without starting again.
-- Given the browser lacks space, then I am told and offered a shorter history.
-- Given the transfer is complete, when my phone is off, then I can still use the browser.
+- Given a newly linked browser, then my history loads, newest first, and I can see progress.
+- Given history is still loading, then I can still send and receive new messages.
+- Given the connection drops, when it returns, then loading resumes without starting again.
+- Given the browser lacks space, then older messages load only when I need them.
+- Given my phone is off, when I open the linked browser, then I can still use it.
 
 ### US-06 Control my devices
 
@@ -129,7 +129,7 @@ As a user, I want to find conversations quickly.
 
 - Given a new message, then its chat moves up and shows the latest preview and correct unread count.
 - Given part of a name, when I search, then matching people and chats appear.
-- Given words from an old message on this device, when I search, then the message appears and opens in place.
+- Given words from an old message, when I search on Android, then the message appears and opens in place.
 - Given nothing matches, then I see a "no results" message.
 
 ### US-12 Organise my chats
@@ -194,7 +194,7 @@ As a user, I want to decide what others see and who can reach me.
 
 As a user, I want to stop and report abuse.
 
-**Requirements:** FR-PRV-05, FR-PRV-06, FR-PRV-07
+**Requirements:** FR-PRV-05, FR-PRV-06, FR-PRV-07, FR-PRV-11
 
 - Given a stranger's first message, then I can accept, block or report before they see that I have read it.
 - Given I block someone, then they cannot message me and are not told.
@@ -219,16 +219,16 @@ As a privacy-conscious user, I want to confirm that no one is intercepting my ch
 - Given we compare codes in person, when they match, then I can mark the person as verified.
 - Given a contact's code changes, then I see a notice and any verified mark is removed.
 
-### US-20 Protect my messages with a backup
+### US-20 Protect my messages with a recovery key
 
-As a user, I want an encrypted backup, so that losing my phone does not mean losing my messages.
+As a user, I want a recovery key, so that losing my phone does not mean losing my messages.
 
-**Requirements:** FR-BAK-01, FR-BAK-02, FR-BAK-03, FR-BAK-04, FR-BAK-07, FR-BAK-08
+**Requirements:** FR-BAK-01, FR-BAK-02, FR-BAK-03, FR-BAK-07, FR-BAK-08
 
-- Given I turn on backup, then I must confirm the recovery password and acknowledge that it cannot be reset.
-- Given a backup fails, then I see when the last good one was made and what to do.
-- Given I change the password, then the old one no longer opens my backup.
-- Given I turn backup off, then I can delete the stored copy.
+- Given I turn on recovery, then I must save the key and show that I have it before finishing.
+- Given recovery stops working, then I am told and shown what to do.
+- Given I replace the key, then the old one no longer works.
+- Given I turn recovery off, then the stored keys are deleted from the server.
 
 ## Settings
 

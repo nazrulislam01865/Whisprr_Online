@@ -4,11 +4,11 @@
 
 | ID | Likelihood | Impact | Risk | Proposed response |
 |---|---|---|---|---|
-| R-01 | High | High | Encryption, full web history and backup together make the first release large, and could delay launch | Prove all three with early prototypes. If time runs short, limit web history to a recent period |
+| R-01 | High | High | Encryption, full web history and recovery together make the first release large, and could delay launch | Prove all three with early prototypes. If time runs short, limit web history to a recent period |
 | R-02 | Medium | High | An encryption mistake exposes messages or makes them unreadable | Use a proven library and an independent review; never design a new protocol |
-| R-03 | High | High | Users forget their recovery password and permanently lose messages | Clear warnings, password confirmation and periodic reminders |
+| R-03 | High | High | Users lose their recovery key and permanently lose messages | Help them save it, check that they have, and remind them from time to time |
 | R-04 | High | Medium | People without an Android phone, such as iPhone users, cannot join, which weakens groups | Accept for launch, or bring forward another way to join (Q-17) |
-| R-05 | Medium | High | Browsers may limit storage or delete local data, breaking full history | Test in Phase 3; allow history to be transferred again |
+| R-05 | Medium | Medium | Browsers may limit storage or delete local data | History can be loaded again from the server; test in the prototypes |
 | R-06 | Medium | High | Web app code comes from the server, so a compromised server could deliver code that reads messages | Strict release controls, integrity checks and honest wording about web security |
 | R-07 | Medium | High | Someone takes over a phone number and registers as its owner | Optional PIN, security code notices and rate limits |
 | R-08 | Medium | Medium | SMS codes fail to arrive, cost too much or attract fraud | Compare local providers; add limits, alerts and a second provider |
@@ -31,14 +31,16 @@ These stand unless the owner changes them.
 | AS-05 | The interface launches in English, with full support for Bangla text | Q-11 |
 | AS-06 | Photos and files up to 25 MB are allowed. A video can be sent as a file, without in-app playback | Q-12 |
 | AS-07 | Voice messages are in the first release, up to 5 minutes, as *Should* | Q-12 |
-| AS-08 | Undelivered messages are held for up to 30 days, reported messages for 180 days after closing, and security records for 12 months | Q-13 |
+| AS-08 | Encrypted messages stay on the server until deleted (D-15). Reported messages are held for 180 days after closing, and security records for 12 months | Q-13 |
 | AS-09 | Deleted accounts are removed from the server within 30 days | Q-13 |
-| AS-10 | Backup is offered during setup but can be skipped, and includes attachments | Q-20, Q-21 |
+| AS-10 | Recovery is offered during setup but can be skipped. It covers attachments as well as text | Q-21 |
 | AS-11 | One phone and up to four linked browsers per account; unused browsers are unlinked after 30 days | Q-04 |
 | AS-12 | The web app is for computers and tablets, not phone browsers | None |
 | AS-13 | The performance, reliability and compatibility targets are acceptable starting points | None |
 | AS-14 | "Explore the demo" is removed | Q-16 |
 | AS-15 | Limits for SMS codes, usernames, names, message length and deleting for everyone are as set in Rules and data | None |
+| AS-16 | Launching without iPhone users is acceptable | Q-17 |
+| AS-17 | A prototype stage comes before full development | Q-25 |
 
 ## Phase 1 questions
 
@@ -63,13 +65,14 @@ These stand unless the owner changes them.
 
 ## Questions still open
 
+Q-20 was settled in Phase 3: recovery covers attachments. Later questions are listed in [Phase 3](../03-technical-research/impact-and-prototypes.md#new-questions).
+
 | ID | Priority | Question | Needed by |
 |---|---|---|---|
 | Q-08 | High | What are the budget and target launch date? | Phase 3 |
 | Q-17 | High | Is it acceptable that people without an Android phone cannot join at launch? | Phase 3 |
 | Q-18 | High | Who legally operates Whisprr Online, and must data stay in a particular country? | Phase 4 |
 | Q-19 | High | Who will review abuse reports, and how quickly? | Phase 4 |
-| Q-20 | Medium | Should backups include photos, files and voice messages, or text only? Attachments raise storage costs sharply | Phase 3 |
 | Q-21 | Medium | May users skip backup, or must everyone set one up? | Phase 4 |
 | Q-22 | Medium | What is the minimum age to use the app? | Phase 4 |
 | Q-14 | Medium | Who will design the missing screens, and are editable source files available? | Phase 5 |

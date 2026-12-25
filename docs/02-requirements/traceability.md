@@ -18,7 +18,7 @@ This shows that every Phase 1 finding has an outcome. "L-" items are [planned fo
 | F-10 | Filter by unread or groups | FR-CHT-03 | None |
 | F-11 | Pinned conversation | FR-CHT-04 | None |
 | F-12 | Search people and conversations | FR-CHT-05, FR-CHT-10, FR-PPL-03 | None |
-| F-13 | Search full message text | FR-CHT-06 | None |
+| F-13 | Search full message text | FR-CHT-06 | L-10 |
 | F-14 | Archive, mute or delete a conversation | FR-CHT-07, FR-CHT-08, FR-CHT-09 | None |
 | F-15 | One-to-one text messages | FR-MSG-01, FR-MSG-03, FR-MSG-13 | None |
 | F-16 | Group text messages | FR-MSG-02, FR-MSG-03, FR-MSG-13 | None |
