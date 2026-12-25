@@ -128,7 +128,7 @@ Requirements for the first release. Each describes behaviour that can be tested,
 | FR-PRV-03 | A user can turn read receipts on or off. | Must | F-42 |
 | FR-PRV-04 | A user can choose who can add them to groups. | Must | F-43, G-26 |
 | FR-PRV-05 | A user can block and unblock a person, and see a list of blocked people. | Must | F-49, G-08 |
-| FR-PRV-06 | A first message from someone who is not a contact arrives as a request to accept, block or report. | Must | F-49, G-08 |
+| FR-PRV-06 | A first message from someone who is not a contact arrives as a request to accept, block or report. It shows the sender's name and username, and the message only after accepting. | Must | F-49, G-08 |
 | FR-PRV-07 | A user can report a person, message or group. The app shows exactly what will be shared before sending. | Must | F-49, G-08 |
 | FR-PRV-08 | Authorised staff can review reports and warn, suspend or ban accounts. Every action is recorded. | Must | F-49 |
 | FR-PRV-09 | Staff can never read messages that a user has not reported. | Must | D-07 |

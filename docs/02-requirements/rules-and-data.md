@@ -39,7 +39,7 @@ Rules that apply across features. Values marked **assumed** are proposals listed
 | BR-13 | In a group, a message is delivered or read only when that is true for every current member who can report it. |
 | BR-14 | Opening a chat on any device marks its visible messages as read on all of that user's devices. |
 | BR-15 | Each state also has a text label for screen readers, so colour is never the only signal. |
-| BR-16 | A message can be deleted for everyone within 24 hours of sending (assumed). A "message deleted" note remains. |
+| BR-16 | A message can be deleted for everyone within 24 hours of sending (assumed). It disappears at once from connected devices, leaving a "message deleted" note. Its encrypted copy leaves the server within a day, and backups within a further 30 days. |
 | BR-17 | Deleting for everyone cannot remove copies that someone has saved, forwarded or captured. The app says so. |
 | BR-18 | A text message holds up to 4,000 characters (assumed). |
 
@@ -80,7 +80,7 @@ End-to-end encryption hides message content from the server, but not every fact 
 
 | ID | Rule |
 |---|---|
-| BR-26 | Deleting an account signs out all devices at once and removes its server data and backup within 30 days. Only records needed for safety or by law are kept (assumed). |
-| BR-27 | Messages already delivered to other people stay on their devices, shown as from a deleted account. |
+| BR-26 | Deleting an account signs out all devices at once and removes its profile, phone number, contacts and key backup within 30 days. Only records needed for safety or by law are kept (assumed). |
+| BR-27 | Messages already sent to other people stay in their chats, on devices and in encrypted form on the server, shown as from a deleted account. |
 | BR-28 | Message content, phone numbers, codes and passwords never appear in logs or analytics. |
 | BR-29 | Encrypted messages and attachments stay on the server until they are deleted from the chat, so that linked devices and recovery can use them. |

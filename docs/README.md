@@ -9,8 +9,8 @@ Whisprr Online is a chat application in its planning stage. This folder holds th
 | 1 | [Design investigation](01-design-investigation/README.md) | Approved 2026-12-25 |
 | 2 | [Requirements engineering](02-requirements/README.md) | Approved 2026-12-25 |
 | 3 | [Technical research](03-technical-research/README.md) | Approved 2026-12-25 |
-| 4 | [System architecture](04-system-architecture/README.md) | Ready for review |
-| 5 | Development roadmap | Not started |
+| 4 | [System architecture](04-system-architecture/README.md) | Approved 2026-12-25 |
+| 5 | [Development roadmap](05-development-roadmap/README.md) | Ready for review |
 
 ## Decision log
 
@@ -32,6 +32,8 @@ Whisprr Online is a chat application in its planning stage. This folder holds th
 | D-14 | 2026-12-25 | Phase 3 is approved. Whisprr Online will be built on Matrix, subject to the prototypes. | Owner |
 | D-15 | 2026-12-25 | Encrypted messages may stay on the server until deleted. | Owner |
 | D-16 | 2026-12-25 | Requirement changes CR-01 to CR-08 are accepted. | Owner |
+| D-17 | 2026-12-25 | Phase 4 is approved, including requirement changes CR-09 to CR-11. Hosting location stays provisional until a lawyer confirms it. | Owner |
+| D-18 | 2026-12-25 | The app generates the recovery key, and a forgotten registration PIN can be bypassed after 7 days. | Owner |
 
 ## Working rules
 

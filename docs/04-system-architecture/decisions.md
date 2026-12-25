@@ -30,11 +30,11 @@ The policy module uses hooks that Synapse documents without an "experimental" wa
 | Removed messages stay in the database for 7 days by default (S-38) | Set to one day (CR-11) |
 | Erasing a user leaves their messages visible to people who were in the chat (S-38) | Matches CR-09 |
 
-## Changes for the owner to approve
+## Requirement changes
 
-The Phase 2 documents have not been changed for these.
+The owner accepted these on 2026-12-25 (D-17), and the Phase 2 documents have been updated.
 
-| ID | Affects | Proposed change |
+| ID | Affects | Change |
 |---|---|---|
 | CR-09 | BR-26, BR-27 | Deleting an account does not remove encrypted messages already sent to other people. They stay in those chats, on devices and on the server |
 | CR-10 | FR-PRV-06, US-17 | A message request shows the sender's name and username. The message appears only after accepting |
@@ -57,9 +57,9 @@ The Phase 2 documents have not been changed for these.
 | Q-19 | High | Who reviews reports, and how quickly? | One named person and a backup; first review within 24 hours |
 | Q-21 | Medium | May users skip recovery setup? | Yes, with a clear warning and later reminders |
 | Q-22 | Medium | What is the minimum age? | Decide with the lawyer |
-| Q-26 | Medium | Should the recovery key be generated or chosen? | Generated |
+| Q-26 | Answered (D-18) | Should the recovery key be generated or chosen? | Generated |
 | Q-27 | High | Who will provide legal advice, and when? | Before full development starts |
-| Q-28 | Medium | What if someone forgets their registration PIN? | Allow registration after 7 days without use of the PIN |
+| Q-28 | Answered (D-18) | What if someone forgets their registration PIN? | Allow registration after 7 days without use of the PIN |
 | Q-29 | High | Which internet domain will the product use? | Choose before the first real account, as it is hard to change |
 
 Two technical points remain to be checked in the prototypes: which push gateway to use, including its licence and Web Push support, and the exact session controls of the authentication service.
