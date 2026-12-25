@@ -8,7 +8,7 @@ Whisprr Online is a chat application in its planning stage. This folder holds th
 |---|---|---|
 | 1 | [Design investigation](01-design-investigation/README.md) | Approved 2026-12-25 |
 | 2 | [Requirements engineering](02-requirements/README.md) | Approved 2026-12-25 |
-| 3 | Technical research | In progress |
+| 3 | [Technical research](03-technical-research/README.md) | Ready for review |
 | 4 | System architecture | Not started |
 | 5 | Development roadmap | Not started |
 
