@@ -1,6 +1,6 @@
 # Whisprr Online documentation
 
-Whisprr Online is a private chat application for Android and the web. This folder holds its blueprint, produced in five planning phases that the owner has approved. Development has not started.
+Whisprr Online is a private chat application for Android and the web. This folder holds its blueprint, produced in five planning phases that the owner has approved. Product development has not started; prototypes have.
 
 **Next step:** complete [Stage 0](05-development-roadmap/stages-and-gates.md#stage-0-prepare) and the [owner actions](05-development-roadmap/risks-and-decisions.md#actions-for-the-owner).
 
@@ -13,6 +13,12 @@ Whisprr Online is a private chat application for Android and the web. This folde
 | 3 | [Technical research](03-technical-research/README.md) | Approved 2026-12-25 |
 | 4 | [System architecture](04-system-architecture/README.md) | Approved 2026-12-25 |
 | 5 | [Development roadmap](05-development-roadmap/README.md) | Approved 2026-12-25 |
+
+## Prototypes
+
+| Prototype | Result |
+|---|---|
+| [PT-04 Phone login](06-prototypes/pt-04-phone-login.md) | Server part passed; Android part not yet tested |
 
 ## Decision log
 
@@ -37,9 +43,10 @@ Whisprr Online is a private chat application for Android and the web. This folde
 | D-17 | 2026-12-25 | Phase 4 is approved, including requirement changes CR-09 to CR-11. Hosting location stays provisional until a lawyer confirms it. | Owner |
 | D-18 | 2026-12-25 | The app generates the recovery key, and a forgotten registration PIN can be bypassed after 7 days. | Owner |
 | D-19 | 2026-12-25 | Phase 5 is approved, which completes the planning blueprint. Application code needs a separate go-ahead. | Owner |
+| D-20 | 2026-12-25 | The server part of prototype PT-04 may start before checkpoint GT-1, using throwaway code and invented data only. | Owner |
 
 ## Working rules
 
 - Planning work goes to the `planning/chat-app-discovery` branch, never directly to `main`.
-- Application source code is not changed during planning.
+- Application source code is not changed during planning. Prototype code stays in `prototypes/` and is never used in the product.
 - The design ZIP, credentials and environment files are not committed.

@@ -1,0 +1,36 @@
+# Host networking keeps the addresses seen by browser and servers identical.
+# Every service listens on 127.0.0.1 only.
+name: whisprr-pt04
+services:
+  postgres:
+    image: postgres:17-alpine
+    network_mode: host
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1", "-c", "port=55432", "-c", "log_statement=none"]
+    environment:
+      POSTGRES_PASSWORD_FILE: /run-config/postgres_password
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    volumes:
+      - ./.run/config:/run-config:ro
+      - ./config/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-p", "55432"], interval: 1s, retries: 60 }
+  synapse:
+    image: matrixdotorg/synapse:v1.167.1
+    depends_on: { postgres: { condition: service_healthy } }
+    network_mode: host
+    environment: { UID: "0", GID: "0", SYNAPSE_CONFIG_PATH: /run-config/homeserver.yaml }
+    volumes: ["./.run/config:/run-config:ro"]
+  mas:
+    image: debian:trixie-slim
+    depends_on: { postgres: { condition: service_healthy } }
+    network_mode: host
+    working_dir: /mas
+    command: ["/mas/mas-cli", "server", "--config", "/run-config/mas-${CONSENT_MODE:-standard}.yaml"]
+    environment: { RUST_LOG: "info", NO_COLOR: "1" }
+    volumes: ["./.run/config:/run-config:ro", "./.run/mas:/mas:ro", "./.run/templates:/templates:ro", "/etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro"]
+  identity:
+    image: node:22-alpine
+    network_mode: host
+    working_dir: /app
+    command: ["node", "identity/server.ts"]
+    environment: { RUN_CONFIG: /app/.run/config/identity.json }
+    volumes: [".:/app:ro"]

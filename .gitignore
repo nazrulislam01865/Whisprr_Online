@@ -1,0 +1,5 @@
+# Prototype run-time files: generated secrets, databases, logs, downloads
+prototypes/**/.run/
+node_modules/
+.env
+.env.*

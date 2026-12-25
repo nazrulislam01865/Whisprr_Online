@@ -1,0 +1,72 @@
+FAIL 2a Browser pages with the standard login server
+   ok  different number after a crash (information) -> "signed in to the WRONG account"
+   ok  signed in -> "@udztyfkqdf7f7:whisprr.test"
+   NO  no tap needed -> {"taps":1,"pages":["/consent/<id>: Continue to Whisprr Online?"]}
+PASS 1 New number, correct code
+   ok  Synapse accepts the session -> "@u25cnu8bxhn7k:whisprr.test"
+   ok  device is the one requested -> "PHONEA000000"
+PASS 2b Browser pages with the custom continue page
+   ok  signed in
+   ok  no tap needed -> {"taps":0,"pages":[],"ms":103}
+PASS 3 Same number on a new phone
+   ok  old phone worked before
+   ok  same account -> "@u25cnu8bxhn7k:whisprr.test"
+   ok  new phone works
+   ok  old access refused -> {"error":"M_UNKNOWN_TOKEN","msAfterNewPhoneReady":3}
+   ok  old refresh refused -> "invalid_grant"
+PASS 3b Two phones signing in at the same moment
+   ok  before the app reports completion (information) -> [200,200]
+   ok  other phone cannot renew
+   ok  other phone refused -> {"msAfterCompletion":55}
+   ok  one phone still works
+PASS 4 Linked browser when the phone changes
+   ok  browser linked to same account
+   ok  new phone works
+   ok  old phone ended
+   ok  browser session afterwards (information) -> "still signed in"
+PASS 5 Bad codes
+   ok  wrong code -> {"error":"wrong_code"}
+   ok  right code still works
+   ok  reused code -> {"error":"code_expired"}
+   ok  expired code -> {"error":"code_expired"}
+   ok  correct code after 5 wrong tries -> {"error":"too_many_attempts"}
+   ok  invalid number
+PASS 6 Reused, expired or stolen tickets
+   ok  normal ticket works
+   ok  reused -> "/interaction/<id>: {\"error\":\"ticket_unknown\"}"
+   ok  expired -> "/interaction/<id>: {\"error\":\"ticket_expired\"}"
+   ok  stolen, with thief's own request -> "/interaction/<id>: {\"error\":\"ticket_other_client\"}"
+   ok  whole request copied, but no app secret -> "invalid_grant"
+   ok  no ticket -> "/interaction/<id>: {\"error\":\"ticket_unknown\"}"
+PASS 6b Another app reuses the browser after sign-in
+   ok  if the browser session is left open -> "refused"
+   ok  after the browser session is ended -> "refused"
+   ok  ending it leaves the app signed in
+PASS 6c Different number in the same browser
+   ok  both signed in
+   ok  accounts are different -> ["@uww7kcdwhhkw3:whisprr.test","@u2q4534gmq978:whisprr.test"]
+   ok  no tap needed -> []
+PASS 6d App stops before closing the browser session, then a different number signs in
+   ok  correct account, no tap -> "correct account, taps: 0"
+PASS 7 Going around phone login
+   ok  password login -> "M_UNKNOWN"
+   ok  password login at Synapse -> "M_UNRECOGNIZED"
+   ok  Matrix registration -> "M_FORBIDDEN"
+   ok  guest account -> "M_FORBIDDEN"
+   ok  password registration page -> [303,"/register"]
+   ok  registration page has no form -> ["/interaction/RjY2piZbhneCTdRVRcOjWSQzgqoO-ZHpCSEEPcqHv0_","{\"error\":\"ticket_unknown\"}"]
+   ok  unknown app may register itself (information) -> 201
+   ok  unknown app cannot use a ticket -> "{\"error\":\"ticket_other_client\"}"
+   ok  admin interface not public -> 404
+   ok  user token refused by admin interface -> [401,"Access token revoked"]
+PASS 9 Identity service down
+   ok  login does not succeed -> "browser connection error"
+   ok  existing session works
+   ok  existing session can renew
+PASS 8 Phone numbers in Matrix databases and logs
+   ok  search works (account ID is found)
+   ok  Synapse database -> {"bytes":230800}
+   ok  login database -> {"bytes":200561}
+   ok  all logs -> {"bytes":207671}
+
+13 of 14 passed; failed: 2a
