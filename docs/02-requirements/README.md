@@ -1,6 +1,6 @@
 # Phase 2: Requirements engineering
 
-**Status:** ready for owner review
+**Status:** approved by the owner on 2026-12-25
 
 This phase turns the [Phase 1 findings](../01-design-investigation/README.md) and the owner's decisions into testable requirements. It does not choose technology; that belongs to Phases 3 and 4.
 
