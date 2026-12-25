@@ -100,6 +100,8 @@ Settings that may work differently on the web include speaker selection and the 
 
 ## Open questions
 
+These are the questions as raised in Phase 1. Later answers are tracked in the [Phase 2 question log](../02-requirements/risks-and-questions.md#phase-1-questions).
+
 | ID | Priority | Question | Why it matters |
 |---|---|---|---|
 | Q-01 | High | Are voice, video and group calls part of the first release? | Calls add major cost and infrastructure |
