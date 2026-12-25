@@ -1,6 +1,8 @@
 # Whisprr Online documentation
 
-Whisprr Online is a chat application in its planning stage. This folder holds the output of five planning phases. Each phase needs the owner's approval before the next begins.
+Whisprr Online is a private chat application for Android and the web. This folder holds its blueprint, produced in five planning phases that the owner has approved. Development has not started.
+
+**Next step:** complete [Stage 0](05-development-roadmap/stages-and-gates.md#stage-0-prepare) and the [owner actions](05-development-roadmap/risks-and-decisions.md#actions-for-the-owner).
 
 ## Phases
 
@@ -10,7 +12,7 @@ Whisprr Online is a chat application in its planning stage. This folder holds th
 | 2 | [Requirements engineering](02-requirements/README.md) | Approved 2026-12-25 |
 | 3 | [Technical research](03-technical-research/README.md) | Approved 2026-12-25 |
 | 4 | [System architecture](04-system-architecture/README.md) | Approved 2026-12-25 |
-| 5 | [Development roadmap](05-development-roadmap/README.md) | Ready for review |
+| 5 | [Development roadmap](05-development-roadmap/README.md) | Approved 2026-12-25 |
 
 ## Decision log
 
@@ -34,6 +36,7 @@ Whisprr Online is a chat application in its planning stage. This folder holds th
 | D-16 | 2026-12-25 | Requirement changes CR-01 to CR-08 are accepted. | Owner |
 | D-17 | 2026-12-25 | Phase 4 is approved, including requirement changes CR-09 to CR-11. Hosting location stays provisional until a lawyer confirms it. | Owner |
 | D-18 | 2026-12-25 | The app generates the recovery key, and a forgotten registration PIN can be bypassed after 7 days. | Owner |
+| D-19 | 2026-12-25 | Phase 5 is approved, which completes the planning blueprint. Application code needs a separate go-ahead. | Owner |
 
 ## Working rules
 

@@ -1,6 +1,6 @@
 # Phase 5: Development roadmap
 
-**Status:** ready for owner review
+**Status:** approved by the owner on 2026-12-25
 
 This phase turns the approved [requirements](../02-requirements/README.md) and [architecture](../04-system-architecture/README.md) into an ordered plan for building and launching Whisprr Online. Development has not started.
 
