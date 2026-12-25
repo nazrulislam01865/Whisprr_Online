@@ -1,0 +1,74 @@
+# Security and privacy
+
+## What is being protected
+
+1. The content of messages and attachments.
+2. Accounts, against takeover.
+3. Information about who talks to whom.
+4. Phone numbers and contact lists.
+5. The service itself, against abuse and outage.
+
+## Threats and responses
+
+| Threat | Main protections | What remains |
+|---|---|---|
+| Someone listens on the network | TLS, plus end-to-end encryption | They can see that the service is being used |
+| Server or database is stolen | Message content is encrypted with keys the server lacks; sensitive fields are encrypted | Membership, timing, names and settings are exposed |
+| A dishonest or compromised server adds a hidden device | Each user's devices are signed by their own identity; apps send only to signed devices; security code comparison | Users who ignore a security notice are at risk |
+| Compromised web server sends harmful code | Strict content security policy, controlled releases, file integrity checks, alerts on unexpected changes | Cannot be fully prevented for a web app (R-06) |
+| Phone number is taken over | Optional PIN, notice to the old phone, security notices to contacts | Without a PIN, the attacker gains the account but not old messages |
+| Phone is stolen while unlocked | Screen lock before linking a browser or showing security settings; remote sign-out by registering on a new phone | Visible messages can be read |
+| Malicious QR code | Clear confirmation screen, short expiry, notice of every new link | A user can still be tricked into approving |
+| Recovery key is stolen | Key alone is not enough; the account is needed too | Both together open the full history |
+| Bulk checking of phone numbers or usernames | Limits by account and network, exact matching only, no lists of similar names | Slow, small-scale checking (R-13) |
+| SMS fraud | Limits by number, network and country; daily spending cap | Some cost before limits apply |
+| Harmful files or links | No automatic opening; warning for programs; link previews off at launch | The server cannot scan encrypted files |
+| Misuse by staff | Separate accounts with multi-factor login, limited roles, permanent action records, regular review | Reviewers see reported content |
+
+## Keys
+
+| Key | Held by | Purpose |
+|---|---|---|
+| Device keys | Each device | Identify the device and receive messages |
+| Identity keys | User's devices; an encrypted copy on the server | Sign the user's own devices |
+| Chat keys | Devices in the chat; encrypted copies in the backup | Encrypt messages |
+| Recovery key | The user only | Open the backup and identity copy |
+| Phone field and lookup keys | Server secret store, separate from the database | Protect stored phone numbers |
+| Service secrets | Server secret store | Connect services; changed regularly |
+
+**Chat keys** change when a member or device leaves, and after 100 messages or 7 days (proposed), whichever comes first. New members receive only the current and later keys.
+
+**Unsigned devices:** apps do not send messages to a device that its owner has not signed. This closes the easiest way for a server to add a secret listener.
+
+## Web protections
+
+- A content security policy allows scripts only from Whisprr Online's own domain, with no inline scripts.
+- Third-party scripts, including analytics, are not loaded in the chat app.
+- The web app, staff console and user attachments use separate domains.
+- Attachments are decrypted locally and never run as web pages.
+- Logging out clears local messages and keys.
+
+## Limiting what the server learns
+
+| Measure | Effect |
+|---|---|
+| Random account IDs | Message records contain no phone number or username |
+| Separate databases and logins | Linking a chat member to a phone number needs access to two systems |
+| Matrix presence turned off | Activity is stored only as one latest value |
+| Push signals without names or text | Google and browser makers learn only that something arrived |
+| Network addresses kept in logs for at most 7 days (proposed) | Limits tracking |
+| Matrix profiles left empty and its user search turned off | Privacy settings cannot be bypassed |
+
+The privacy policy must state plainly that the service can see membership, group names, sender, time and reactions being made.
+
+## Requests from authorities
+
+Whisprr Online cannot provide message text it cannot read. For other data, staff follow a written process approved by a lawyer: check that the request is lawful, provide only what is required, record it, and tell the user where the law allows. No hidden access may be built into the apps.
+
+## Before launch
+
+1. An independent review of the apps, the custom message formats, recovery and linking.
+2. A penetration test of the servers, web app and staff console.
+3. A tested process for security incidents, including telling users and authorities.
+4. A public address for reporting security problems.
+5. A process to install important Matrix security updates within 7 days, or 48 hours if critical.

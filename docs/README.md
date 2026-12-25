@@ -1,0 +1,45 @@
+# Whisprr Online documentation
+
+Whisprr Online is a private chat application for Android and the web. This folder holds its blueprint, produced in five planning phases that the owner has approved. Development has not started.
+
+**Next step:** complete [Stage 0](05-development-roadmap/stages-and-gates.md#stage-0-prepare) and the [owner actions](05-development-roadmap/risks-and-decisions.md#actions-for-the-owner).
+
+## Phases
+
+| Phase | Topic | Status |
+|---|---|---|
+| 1 | [Design investigation](01-design-investigation/README.md) | Approved 2026-12-25 |
+| 2 | [Requirements engineering](02-requirements/README.md) | Approved 2026-12-25 |
+| 3 | [Technical research](03-technical-research/README.md) | Approved 2026-12-25 |
+| 4 | [System architecture](04-system-architecture/README.md) | Approved 2026-12-25 |
+| 5 | [Development roadmap](05-development-roadmap/README.md) | Approved 2026-12-25 |
+
+## Decision log
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-01 | 2026-12-25 | "Luma", the name in the design files, is a placeholder. The product name is Whisprr Online. | Owner |
+| D-02 | 2026-12-25 | The first platforms are Android and web. | Owner |
+| D-03 | 2026-12-25 | Phase 1 follows the standard design investigation scope, as no dedicated prompt was supplied. | Owner |
+| D-04 | 2026-12-25 | Phase 1 is approved. | Owner |
+| D-05 | 2026-12-25 | Phase 2 follows the scope proposed after Phase 1, as no dedicated prompt was supplied. | Owner |
+| D-06 | 2026-12-25 | The first release has no voice, video or group calls. | Owner |
+| D-07 | 2026-12-25 | Messages are end-to-end encrypted from launch. | Owner |
+| D-08 | 2026-12-25 | People sign in on the web by scanning a QR code from the Android app. | Owner |
+| D-09 | 2026-12-25 | A linked browser shows full message history. | Owner |
+| D-10 | 2026-12-25 | An encrypted backup is available at launch. | Owner |
+| D-11 | 2026-12-25 | People are found by optional phone contact matching and by username. | Owner |
+| D-12 | 2026-12-25 | The first release is for Bangladesh, with expansion to other countries planned for. | Owner |
+| D-13 | 2026-12-25 | Phase 2 is approved. Its assumptions stand until changed. | Owner |
+| D-14 | 2026-12-25 | Phase 3 is approved. Whisprr Online will be built on Matrix, subject to the prototypes. | Owner |
+| D-15 | 2026-12-25 | Encrypted messages may stay on the server until deleted. | Owner |
+| D-16 | 2026-12-25 | Requirement changes CR-01 to CR-08 are accepted. | Owner |
+| D-17 | 2026-12-25 | Phase 4 is approved, including requirement changes CR-09 to CR-11. Hosting location stays provisional until a lawyer confirms it. | Owner |
+| D-18 | 2026-12-25 | The app generates the recovery key, and a forgotten registration PIN can be bypassed after 7 days. | Owner |
+| D-19 | 2026-12-25 | Phase 5 is approved, which completes the planning blueprint. Application code needs a separate go-ahead. | Owner |
+
+## Working rules
+
+- Planning work goes to the `planning/chat-app-discovery` branch, never directly to `main`.
+- Application source code is not changed during planning.
+- The design ZIP, credentials and environment files are not committed.

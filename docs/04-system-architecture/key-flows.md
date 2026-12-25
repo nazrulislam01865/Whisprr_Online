@@ -1,0 +1,132 @@
+# Key flows
+
+## Sign up or sign in on Android
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant A as Android app
+  participant W as Whisprr service
+  participant S as SMS provider
+  participant M as Authentication service
+  U->>A: Enter phone number
+  A->>W: Request code
+  W->>W: Check limits
+  W->>S: Send code
+  S-->>U: SMS
+  U->>A: Enter code, and PIN if set
+  A->>W: Verify
+  W-->>A: One-time login ticket
+  A->>M: Start login with the ticket
+  M->>W: Confirm identity
+  W-->>M: Permanent account ID
+  M-->>A: Session tokens
+  W->>M: End the previous phone's session
+  A->>U: Set up profile, or offer recovery
+```
+
+- The native screens in the designs are kept. The standard login step needs a brief browser hop, which should pass without user input. **Prototype PT-04** must confirm this.
+- Ending the previous phone's session uses the authentication service's admin API, also checked in PT-04.
+- A new account then sets its name, photo and username. A returning account is offered recovery.
+
+## Send and receive a message
+
+```mermaid
+sequenceDiagram
+  participant A as Sender's app
+  participant S as Synapse
+  participant P as Policy module
+  participant B as Recipient's app
+  A->>A: Save, show "sending", encrypt
+  A->>S: Encrypted message with a unique ID
+  S->>P: Check
+  P-->>S: Allowed
+  S-->>A: Accepted, show one tick
+  S-->>B: Deliver, or send a push signal first
+  B->>B: Decrypt and save
+  B->>S: Encrypted delivery signal to sender
+  S-->>A: Show two ticks
+  B->>S: Read receipt, if allowed
+  S-->>A: Show as read
+```
+
+- **No duplicates:** each message has a unique ID, so a retry is recognised as the same message.
+- **Delivered signal:** Matrix has no standard one, so the recipient's app sends a small encrypted device-to-device message. Signals are grouped and sent every few seconds to limit traffic. In a group, the sender's app counts them. **Prototype PT-07.**
+- **Read receipts off:** the app sends the private form of receipt, which keeps the user's own devices in step without telling others.
+- **Clocks:** order follows the server, not device clocks.
+
+## Send an attachment
+
+1. The app removes location data, creates a preview and encrypts both with a new key.
+2. It uploads the encrypted file.
+3. It sends an encrypted message containing the file's address and key.
+4. The recipient downloads and decrypts the file.
+
+The server stores the file but never sees its name, type or key. Synapse enforces the 25 MB limit.
+
+## Link a browser
+
+1. The web app shows a QR code that expires quickly and works once.
+2. The phone scans it, asks the user to confirm, and asks for the screen lock.
+3. The two devices open an encrypted channel. The phone approves the new session and passes the encryption identity and backup key.
+4. The browser loads encrypted history from the server, newest first, and decrypts it.
+5. The phone shows "New browser linked" and the browser joins the device list.
+
+The Devices module refuses a fifth browser and unlinks browsers unused for 30 days. **Prototype PT-02.**
+
+## Turn on recovery, and recover
+
+**Turning on:** the app generates a recovery key, shows it, offers to save it to a password manager or a file, and asks the user to confirm part of it. New message keys are then encrypted and backed up automatically.
+
+**Recovering:** after signing in on a new phone, the user enters the recovery key. The app unlocks the backup and loads history as a browser does.
+
+| Situation | Result |
+|---|---|
+| Has the recovery key | Full history returns |
+| Lost the key, but has a linked browser | The browser can approve the phone and pass on the keys, then a new recovery key is made. **Prototype PT-03** |
+| Lost the key and all devices | Account, contacts and groups return. Old messages cannot be opened |
+
+In the last case the encryption identity is reset, and contacts see a security notice.
+
+## Contact someone new
+
+1. A finds B by exact username or contact matching, and writes a message.
+2. The policy module checks blocks and limits, then allows an invitation.
+3. If A is not in B's contacts, B sees a **message request** showing A's name and username only.
+4. B accepts, blocks or reports. After accepting, B can read A's messages.
+
+## Add someone to a group
+
+1. An admin selects a person.
+2. The policy module checks that the group is not full and that the person's group setting allows it. If not, the admin sees "cannot be added".
+3. The person's app joins automatically, because their own setting has already allowed it.
+4. The person can read messages from that point on. When someone leaves, the encryption key changes before the next message.
+
+Before the last admin leaves, the app makes the longest-standing member admin. If an account is deleted, the Whisprr service does this instead.
+
+## Block someone
+
+1. The block is saved in the Whisprr service, which hides the blocker's photo and last seen and prevents new invitations.
+2. It is also added to the Matrix ignore list, so the server stops passing on that person's messages.
+3. The blocked person's messages stay on one tick. They are not told.
+
+## Report a message
+
+1. The user selects messages. The app shows exactly what will be sent.
+2. The app sends the readable text and any chosen attachments to the Safety module over an encrypted connection.
+3. The service checks that the message exists and who sent it. It **cannot prove the text is genuine**, because it cannot read the original. Reviewers are told this.
+4. A reviewer acts, and the action is recorded. Suspension ends all sessions.
+
+## Delete
+
+| Action | What happens |
+|---|---|
+| Delete a message for me | Hidden on all of the user's devices |
+| Delete a message for everyone | Replaced by a note at once. The server removes its encrypted copy within a day, and the attachment is deleted |
+| Delete a chat | Hidden and cleared on the user's own devices |
+| Leave a group | The user stops receiving messages; a notice appears |
+| Delete account | See below |
+
+**Deleting an account:** all sessions end at once. The username, profile, photo, contacts and key backup are removed within 30 days, along with the phone number. Messages already sent stay in other people's chats, shown as from a deleted account (CR-09).
+
+Someone without the app can do this on a web page after verifying their number by SMS.
