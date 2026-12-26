@@ -142,7 +142,7 @@ Requirements for the first release. Each describes behaviour that can be tested,
 | FR-BAK-01 | A user can turn on recovery. A recovery key can then open the encrypted copy of their message keys on a new phone. | Must | D-10, D-16, D-25 |
 | FR-BAK-02 | Before finishing, the app explains that nobody can replace a lost recovery key, helps the user save it, and checks that they have. | Must | D-10, D-16 |
 | FR-BAK-03 | Message keys are always copied to the server in encrypted form, and only the user's own devices can open them. The app shows whether this copy and recovery are working. | Must | D-10, D-16, D-25 |
-| FR-BAK-05 | On a new phone, a user can recover their messages and attachments after verifying their number and entering the recovery key. If they start fresh instead, the key can still restore old messages for 30 days. | Must | D-10, D-16, D-28 |
+| FR-BAK-05 | On a new phone, a user can recover their messages and attachments after verifying their number and entering the recovery key. If they start fresh instead, the key can still restore old messages for 30 days. The app asks for the key straight after the number is verified, and explains that messages sent while no phone was working may stay locked. | Must | D-10, D-16, D-28, D-30 |
 | FR-BAK-06 | A wrong key, interrupted recovery or missing backup shows a clear next step and never damages the stored data. | Must | D-10 |
 | FR-BAK-07 | A user who still has a signed-in device can replace the recovery key, and the old one stops working. | Must | D-10, D-16 |
 | FR-BAK-08 | A user can turn recovery off. The recovery key stops working, and its data is deleted from the server. The encrypted copy of message keys stays, so that linked browsers can still show history. | Must | D-10, D-25 |

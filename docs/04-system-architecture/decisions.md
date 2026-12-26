@@ -22,6 +22,7 @@
 | ADR-16 | Set chat history to `joined` in every chat, and lock the history and encryption settings | With Matrix's usual setting, apps give newcomers the keys to earlier messages (PT-01) | Matrix's usual `shared` setting |
 | ADR-17 | Give every account an encrypted key backup | Linked browsers need it for full history, even when recovery was skipped | A backup only when recovery is on |
 | ADR-18 | The phone approves a browser with a one-time ticket from the Whisprr service | The phone's browser is not signed in to the authentication service, so approval would otherwise need another SMS code (PT-02) | A second SMS code, or a browser that stays signed in |
+| ADR-19 | The Whisprr service sets aside the locked key backup before a new phone is signed in | A thief who takes over the number could delete a copy that the signed-in phone can reach (PT-03) | Leaving the old copy in Synapse |
 
 ### Hooks used in Synapse
 
@@ -39,7 +40,7 @@ The lock in ADR-16 needs two hooks: `user_may_create_room` refuses a new chat wi
 
 ## Requirement changes
 
-The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-12-26 (D-21), and CR-15 to CR-23 on the same day (D-24, D-25, D-27, D-28). The documents have been updated.
+The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-12-26 (D-21), and CR-15 to CR-26 on the same day (D-24, D-25, D-27, D-28, D-30). The documents have been updated.
 
 | ID | Affects | Change |
 |---|---|---|
@@ -57,7 +58,10 @@ The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-1
 | CR-20 | Operations | Limit how many QR codes one network address can open |
 | CR-21 | Launch, release testing | Report the library fault that loses messages (R-27), do not launch without a fixed version, and test for it in every release |
 | CR-22 | Operations | Raise the limit on new chats, as CR-17 did for messages and invitations |
-| CR-23 | FR-BAK-05, start fresh | Keep the old locked key backup for 30 days after someone starts fresh, instead of deleting it at once. To be tested in PT-03 |
+| CR-23 | FR-BAK-05, start fresh | Keep the old locked key backup for 30 days after someone starts fresh, instead of deleting it at once. Confirmed in PT-03 |
+| CR-24 | FR-BAK-07, FR-BAK-08 | Replace or turn off the recovery key with our own steps, because the library's function leaves the old key working. Test the direct attack with an old key in every release |
+| CR-25 | Whisprr service, data kept | The service sets the locked copy aside before a new phone is signed in, deletes it after 30 days, and gives a one-time permission to start fresh |
+| CR-26 | FR-BAK-05, US-02 | Ask for the recovery key straight after the SMS code, warn about messages that may stay locked, and suggest linking a browser. Test Matrix's stand-by device before deciding whether to add it |
 
 ## Risks added
 
@@ -68,6 +72,7 @@ The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-1
 | R-19 | Medium | Medium | False reports use invented message text | Tell reviewers the text is unproven; look for repeated reports; offer appeals |
 | R-20 | High | High | Too few people to operate, support and moderate the service | Name owners for operations, security and safety before launch |
 | R-27 | Medium | High | A fault in the Matrix encryption library permanently loses the first message when two people start writing at the same moment (PT-02) | Report it and launch only with a fixed version. Fallback: maintain our own corrected copy, after a security review |
+| R-28 | High | Medium | Messages sent while someone has no working phone stay locked for good, even with the recovery key (PT-03) | Warn the user and suggest linking a browser. Possible answer: a stand-by device, being tested |
 
 ## Questions
 

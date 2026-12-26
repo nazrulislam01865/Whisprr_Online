@@ -54,11 +54,11 @@ Matrix has a possible answer: a **stand-by device**. It is a locked, sleeping de
 5. **Replacing or turning off the key must also clear the copies set aside.** Otherwise the old key would keep working on them for up to 30 days. Only a phone signed by the same identity can ask for this.
 6. **Linked browsers receive a changed backup key by themselves.** This uses a library feature marked experimental.
 
-## Proposed design changes
+## Design changes
 
-These need the owner's approval. The architecture has not been changed yet.
+The owner accepted these on 2026-12-26 (D-30), and the architecture has been updated.
 
-| ID | Affects | Proposed change |
+| ID | Affects | Change |
 |---|---|---|
 | CR-24 | [Key flows](../04-system-architecture/key-flows.md#turn-on-recovery-and-recover), FR-BAK-07 and FR-BAK-08 | Use our own steps to replace the key or turn it off: change the backup key, delete everything the old key opens, and clear copies set aside. Keep the direct attack from scenario 5 as a release test |
 | CR-25 | Whisprr service, [security](../04-system-architecture/security-and-privacy.md), data kept | The Whisprr service sets the locked copy aside before a new phone is signed in, deletes it after 30 days, and gives a one-time permission to start fresh |

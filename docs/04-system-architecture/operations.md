@@ -93,6 +93,8 @@ None of these steps requires changes to installed apps.
 
 Messages waiting on users' phones are sent again automatically after an outage.
 
+**Old key backups:** a daily job deletes copies set aside for more than 30 days (D-28). A copy past its date is never given out, even if the job fails.
+
 **Deleted data in backups:** backups are kept for 30 days, then destroyed. Data deleted from the live system may therefore remain in encrypted backups for up to 30 days more. The privacy policy must say so.
 
 ## Monitoring
@@ -103,6 +105,7 @@ Messages waiting on users' phones are sent again automatically after an outage.
 | Messages | 95% delivery time exceeds 2 seconds, or errors rise |
 | Notifications | Push failures rise |
 | Recovery and linking | Failures exceed normal levels |
+| Old key backups | The daily deletion job fails, or a copy is past its date |
 | Servers and database | Storage above 70%, database copy falls behind, or certificates near expiry |
 | Outside view | Regular test messages between test accounts fail |
 
@@ -126,7 +129,7 @@ Logs are structured, kept for 30 days except network addresses (7 days), and che
 | Unit | Rules, limits and data handling |
 | Contract | App code matches the service API |
 | End to end | US-01 to US-22 main journeys on Android and web together |
-| Encryption | Every device combination, members joining and leaving, lost keys and old app versions. Every release checks that an unsigned device gets no keys and that newcomers cannot read earlier messages. It also checks that no message is lost when two people start writing at the same moment (CR-21) |
+| Encryption | Every device combination, members joining and leaving, lost keys and old app versions. Every release checks that an unsigned device gets no keys and that newcomers cannot read earlier messages. It also checks that no message is lost when two people start writing at the same moment (CR-21), and that a replaced recovery key opens nothing on the server (CR-24) |
 | Load | 208 deliveries a second, 256-member groups, large histories |
 | Accessibility | Automated checks, TalkBack and keyboard-only use |
 | Recovery | Server failure, restores and poor networks |

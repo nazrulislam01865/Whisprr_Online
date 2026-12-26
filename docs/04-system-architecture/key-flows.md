@@ -95,17 +95,28 @@ The server stores the file but never sees its name, type or key. Synapse enforce
 
 **Key backup:** every account has one from the start, even without recovery (D-25). Its key is held by the user's own devices and passed to a browser when it is linked. The server cannot open it.
 
-**Turning off:** the data that lets the recovery key open the backup is deleted, and the backup key is changed so that an old recovery key is useless. The backup itself stays for linked browsers.
+**Replacing the key:** the app changes the backup key and copies every message key into a new backup. It then stores the new secrets, deletes everything the old recovery key could open, and tells the Whisprr service to clear any copy it set aside. The library's own function must not be used alone, because it leaves the old key working (CR-24).
 
-**Recovering:** after signing in on a new phone, the user enters the recovery key. The app unlocks the backup and loads history as a browser does.
+**Turning off:** the same steps, but no new recovery key is made. The new backup stays for linked browsers, which receive its key by themselves.
+
+**Recovering:** the app asks for the recovery key straight after the SMS code, because messages that arrive in between may stay locked. It then unlocks the backup and loads history as a browser does.
 
 | Situation | Result |
 |---|---|
-| Has the recovery key | Full history returns |
-| Lost the key, but has a linked browser | The browser can approve the phone and pass on the keys, then a new recovery key is made. **Prototype PT-03** |
+| Has the recovery key | Full history returns, except for the gap below |
+| Lost the key, but has a linked browser | Both screens show the same three numbers. After the user confirms them, the browser passes on the keys and a new recovery key is made |
 | Lost the key and all devices | Account, contacts and groups return. Old messages cannot be opened |
 
-**Starting fresh** (the last case): a new key backup and encryption identity are created, and contacts see a security notice. The old backup stays on the server, still locked, for 30 days (D-28). During that time the recovery key can restore it, and then the server deletes it. This protects against a mistaken tap, and against someone who takes over the phone number destroying the owner's history. The library deletes the old backup at once, so this needs our own steps, **to be tested in PT-03**.
+**Messages sent while no phone works** may stay locked for good, even with the recovery key, because no device was there to receive their keys. A linked browser prevents this. The app explains it during recovery, and suggests linking a browser when recovery is turned on (CR-26).
+
+**Starting fresh** (the last case) keeps the old backup, still locked, for 30 days (D-28):
+
+1. Before any new phone is signed in, the Whisprr service sets aside a copy of the locked backup and the locked secrets. The phone cannot delete this copy.
+2. The user chooses to start without old messages. The service permits this once, only on that phone, and within 10 minutes of the SMS sign-in.
+3. The app creates a new encryption identity and backup. Linked browsers are signed out, and contacts see a security notice.
+4. For 30 days, the recovery key can restore the old messages. The service then deletes the copy.
+
+This protects against a mistaken tap, and against someone who takes over the phone number destroying the owner's history. All these steps were tested in [PT-03](../06-prototypes/pt-03-recovery.md).
 
 ## Contact someone new
 

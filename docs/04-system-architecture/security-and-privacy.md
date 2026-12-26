@@ -16,7 +16,7 @@
 | Server or database is stolen | Message content is encrypted with keys the server lacks; sensitive fields are encrypted | Membership, timing, names and settings are exposed |
 | A dishonest or compromised server adds a hidden device | Each user's devices are signed by their own identity; apps send only to signed devices and hide messages from unsigned ones; security code comparison | Users who ignore a security notice are at risk |
 | Compromised web server sends harmful code | Strict content security policy, controlled releases, file integrity checks, alerts on unexpected changes | Cannot be fully prevented for a web app (R-06) |
-| Phone number is taken over | Optional PIN, notice to the old phone, security notices to contacts | Without a PIN, the attacker gains the account but not old messages. They cannot destroy the locked old message keys for 30 days (to be tested in PT-03) |
+| Phone number is taken over | Optional PIN, notice to the old phone, security notices to contacts | Without a PIN, the attacker gains the account but not old messages. They cannot destroy the locked old message keys for 30 days (tested in PT-03) |
 | Leftover browser login opens the wrong account, or is used by another app | Custom login pages accept only a login made in the same request, or a browser code the phone has just confirmed; browser session closed afterwards | Depends on the custom pages, so they are tested with every update |
 | Login ticket is stolen | Works once, for one minute, and only with the requesting app's secret | Malware controlling the phone |
 | Phone is stolen while unlocked | Screen lock before linking a browser or showing security settings; remote sign-out by registering on a new phone | Visible messages can be read |
@@ -24,7 +24,8 @@
 | Someone opens many QR codes to stop others linking browsers | Limit for each network address | An attacker with many addresses can still delay linking. Linked browsers are not affected |
 | Unknown app imitates Whisprr Online | Only Whisprr Online's own apps may register with the authentication service | Fake apps can still ask people for their codes |
 | Server copy of message keys is stolen | Encrypted with a key held only by the user's devices and, if recovery is on, opened by the recovery key | Its size and the number of keys are visible |
-| Recovery key is stolen | Key alone is not enough; the account is needed too | Both together open the full history |
+| Recovery key is stolen | Key alone is not enough; the account is needed too | Both together open the full history. Replacing the key stops this, but the old key still opens a copy of the server's data stolen earlier, including the identity keys |
+| Whisprr service is misused to reach encrypted account data | To set the old backup aside, it opens a session of its own for a moment, only during an SMS sign-in. Each use is recorded and ended at once | It cannot read messages, but a compromised service could act on accounts. The security review must cover this |
 | Bulk checking of phone numbers or usernames | Limits by account and network, exact matching only, no lists of similar names | Slow, small-scale checking (R-13) |
 | SMS fraud | Limits by number, network and country; daily spending cap | Some cost before limits apply |
 | Harmful files or links | No automatic opening; warning for programs; link previews off at launch | The server cannot scan encrypted files |
@@ -73,7 +74,7 @@ Whisprr Online cannot provide message text it cannot read. For other data, staff
 
 ## Before launch
 
-1. An independent review of the apps, the custom message formats, recovery and linking.
+1. An independent review of the apps, the custom message formats, recovery and linking, including the service's access to accounts (CR-25).
 2. A penetration test of the servers, web app and staff console.
 3. A tested process for security incidents, including telling users and authorities.
 4. A public address for reporting security problems.
