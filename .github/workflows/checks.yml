@@ -95,6 +95,7 @@ jobs:
         with: { distribution: temurin, java-version: 21, cache: gradle }
       - name: Start the emulator
         run: |
+          export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
@@ -102,11 +103,14 @@ jobs:
           sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis_playstore;x86_64" | tail -1
           echo no | avdmanager create avd -n phone -k "system-images;android-36;google_apis_playstore;x86_64" -d pixel_7
           nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 >/tmp/emulator.log 2>&1 &
+          sleep 15; tail -20 /tmp/emulator.log; adb devices; adb devices | grep -q emulator
       - run: npm install -g playwright@1.63.0 && playwright install --with-deps chromium-headless-shell
       - run: ./dev.sh fresh
         working-directory: services/matrix
       - run: ./gradlew --console=plain :app:assembleDebug :app:assembleDebugAndroidTest -Pabi=x86_64
         working-directory: apps/android
+      - run: npm ci --no-audit --no-fund && npm run check
+        working-directory: tools/phone-tests
       - run: PATH="$ANDROID_HOME/platform-tools:$PATH" ./emulator.sh
         working-directory: tools/phone-tests
       - if: always()

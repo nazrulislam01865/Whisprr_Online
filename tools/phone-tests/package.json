@@ -2,6 +2,19 @@
   "name": "whisprr-phone-tests",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18" },
-  "dependencies": { "esbuild": "0.28.2", "matrix-js-sdk": "45.4.0", "qrcode": "1.5.4" }
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "matrix-js-sdk": "45.4.0",
+    "qrcode": "1.5.4"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "@types/node": "22.20.0"
+  }
 }

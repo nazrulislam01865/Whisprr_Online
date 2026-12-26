@@ -7,7 +7,7 @@ import { logger } from 'matrix-js-sdk/lib/logger.js';
 
 const SERVICE = 'http://localhost:9000', LOGIN = 'http://localhost:8080', MATRIX = 'http://localhost:8009', CLIENT = '01KDB0000000000000ANDR0D00', RETURN = 'online.whisprr.app:/signed-in';
 const codes = new URL('../../services/matrix/.run/sms/codes.txt', import.meta.url);
-logger.setLevel('silent' as never);
+(logger as any).setLevel('silent');
 
 export const newPhone = () => '+88017' + String(randomInt(1e8)).padStart(8, '0');
 export const lastCode = (phone: string) => readFileSync(codes, 'utf8').trim().split('\n').findLast((l) => l.startsWith(phone + ' '))?.split(' ')[1];
@@ -56,7 +56,7 @@ export class Friend {
     await service('/v1/registration/complete', {}, f.token);
     const me = (await (await fetch(MATRIX + '/_matrix/client/v3/account/whoami', { headers: { authorization: 'Bearer ' + f.token } })).json()) as any;
     f.user = me.user_id;
-    f.client = sdk.createClient({ baseUrl: MATRIX, userId: me.user_id, deviceId: me.device_id, accessToken: f.token, refreshToken: t.refresh_token, oauth2ClientConfig: { clientId: CLIENT, deviceId: me.device_id } });
+    f.client = sdk.createClient({ baseUrl: MATRIX, userId: me.user_id, deviceId: me.device_id, accessToken: f.token, refreshToken: t.refresh_token, oauthClientId: CLIENT });
     await f.client.initRustCrypto({ useIndexedDB: false });
     const crypto = f.client.getCrypto()!;
     crypto.setDeviceIsolationMode(new OnlySignedDevicesIsolationMode());

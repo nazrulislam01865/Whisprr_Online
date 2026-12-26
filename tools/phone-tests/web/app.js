@@ -32,7 +32,7 @@ $('check').onsubmit = async (event) => {
     await flow.deviceAuthorizationGrant({ metadata, clientId: CLIENT, deviceId });
     const t = await flow.completeLoginOnNewDevice({ clientId: CLIENT });
     const me = await (await fetch(SERVER + '/_matrix/client/v3/account/whoami', { headers: { Authorization: 'Bearer ' + t.access_token } })).json();
-    client = sdk.createClient({ baseUrl: SERVER, userId: me.user_id, deviceId: me.device_id, accessToken: t.access_token, refreshToken: t.refresh_token, oauth2ClientConfig: { clientId: CLIENT, deviceId: me.device_id } });
+    client = sdk.createClient({ baseUrl: SERVER, userId: me.user_id, deviceId: me.device_id, accessToken: t.access_token, refreshToken: t.refresh_token, oauthClientId: CLIENT });
     // Kept in memory only: closing the page forgets everything.
     await client.initRustCrypto({ useIndexedDB: false });
     const c = client.getCrypto(); c.setDeviceIsolationMode(new OnlySignedDevicesIsolationMode());
