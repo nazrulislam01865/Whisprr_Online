@@ -28,7 +28,7 @@ sequenceDiagram
 ```
 
 - The native screens in the designs are kept. The login step needs a brief browser hop. [Prototype PT-04](../06-prototypes/pt-04-phone-login.md) showed that it passes without user input on the server side. The Android side is still to be tested.
-- **Custom login pages:** two pages in the authentication service are replaced. They continue automatically only if the person has just signed in as part of the same request. Otherwise they clear the old session and need a new ticket. This stops an interrupted login from opening someone else's account.
+- **Custom login pages:** two pages in the authentication service are replaced for this flow, and a third for [linking a browser](#link-a-browser). They continue automatically only if the person has just signed in as part of the same request. Otherwise they clear the old session and need a new ticket. This stops an interrupted login from opening someone else's account.
 - **Tickets** work once, for one minute, and only with a secret (PKCE) held by the app that asked.
 - **"Login complete"** closes the browser session and settles the case of two phones signing in together.
 - If a login fails after the old phone is signed out, the user requests another code.
@@ -74,12 +74,20 @@ The server stores the file but never sees its name, type or key. Synapse enforce
 ## Link a browser
 
 1. The web app shows a QR code that expires quickly and works once.
-2. The phone scans it, asks the user to confirm, and asks for the screen lock.
-3. The two devices open an encrypted channel. The phone approves the new session and passes the encryption identity and backup key.
-4. The browser loads encrypted history from the server, newest first, and decrypts it.
-5. The phone shows "New browser linked" and the browser joins the device list.
+2. The phone scans it, and the two devices open an encrypted channel.
+3. The phone shows two digits, which the user types into the browser. This proves that both ends share the same secret.
+4. The phone asks the user to confirm, and asks for the screen lock.
+5. The Whisprr service checks the four-browser limit and gives the phone a one-time ticket for this browser's code.
+6. The phone opens the approval page with the ticket. The page approves the browser without another SMS code or tap, and the phone's browser session is then closed.
+7. The phone passes the encryption identity and backup key through the encrypted channel.
+8. The browser loads encrypted history from the server, newest first, and decrypts it.
+9. The phone shows "New browser linked" and the browser joins the device list.
 
-The Devices module refuses a fifth browser and unlinks browsers unused for 30 days. **Prototype PT-02.**
+- **Ticket:** it works once, for one minute, for one account and one browser code. Only the phone can request it; a linked browser cannot.
+- **Custom approval page:** a third page in the authentication service is replaced. It continues automatically only for the code that the phone has just confirmed. For any other code, the standard warning page stays.
+- **Limits:** the Devices module refuses a fifth browser and unlinks browsers unused for 30 days.
+
+[PT-02](../06-prototypes/pt-02-qr-linking.md) tested this flow, except for the screen lock and the 30-day rule.
 
 ## Turn on recovery, and recover
 

@@ -52,6 +52,7 @@ If two people start writing to each other at about the same moment, and one has 
 - **How often:** it appeared by chance in 5 of 11 trial runs that opened 20 busy chats at once. Scenario 13 now causes it every time.
 - **Affected:** the newest published version of the Rust library (0.21.0), which the Android package is built on. The web library shares this code, but was not tested for it.
 - **Fix:** a change of a few lines in a private copy corrected it in 3 of 3 runs. That is a trial, not a reviewed fix, and is not in this repository.
+- **Next:** a [report for the library's developers](library-fault-report.md) is ready to post.
 
 ## What we learned
 
@@ -63,15 +64,15 @@ If two people start writing to each other at about the same moment, and one has 
 6. **One server process may not be enough.** It accepted 35 to 41 messages a second here, using a full processor core. The PT-06 target is 28, so the product will probably need several processes.
 7. **Loading uses a lot of memory.** The peak of about 700 MB could be a problem on a computer with little memory. The product should load smaller parts at a time, and be tested on a low-cost computer.
 
-## Proposed design changes
+## Design changes
 
-These need the owner's approval. Nothing has been changed in the architecture yet.
+The owner accepted these on 2026-12-26 (D-27), and the architecture has been updated.
 
 | ID | Affects | Change |
 |---|---|---|
 | CR-19 | ADR-02, [key flows](../04-system-architecture/key-flows.md#link-a-browser), [security](../04-system-architecture/security-and-privacy.md) | The Whisprr service gives a signed-in phone a one-time ticket to approve one browser code. It enforces the four-browser limit at the same step. This adds a third custom login page, for approval |
 | CR-20 | [Operations](../04-system-architecture/operations.md) | Limit how many QR codes one network address can open. Many mobile users share an address, so the number needs care |
-| CR-21 | ADR-02, release testing | Report the library fault to its developers. Do not launch without a fixed version, and keep scenario 13 as a release test |
+| CR-21 | Launch, release testing | Report the library fault to its developers. Do not launch without a fixed version, and keep scenario 13 as a release test |
 | CR-22 | CR-17, [operations](../04-system-architecture/operations.md) | Also raise the limit on new chats |
 
 ## Limits
@@ -83,4 +84,4 @@ These need the owner's approval. Nothing has been changed in the architecture ye
 
 ## Next step
 
-Decide on CR-19 to CR-22, then continue with PT-03 (recovery on a new phone).
+Continue with PT-03 (recovery on a new phone).

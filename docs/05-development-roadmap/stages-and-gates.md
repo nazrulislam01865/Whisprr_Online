@@ -89,6 +89,7 @@ Each prototype ends with a short written result. Also choose the push gateway, a
 - Every *Must* requirement passes its acceptance criteria on Android and web.
 - Any *Should* requirement not finished has been moved, with the owner's agreement.
 - No known bug loses messages or weakens privacy.
+- The apps use an encryption library version without the fault found in PT-02 (R-27).
 
 New features stop here.
 

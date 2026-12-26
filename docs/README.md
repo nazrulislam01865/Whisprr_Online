@@ -52,6 +52,7 @@ Whisprr Online is a private chat application for Android and the web. This folde
 | D-24 | 2026-12-26 | The design changes from the encrypted chat prototype, CR-15 to CR-17, are accepted. | Owner |
 | D-25 | 2026-12-26 | An encrypted copy of each user's message keys is always kept on the server, even without a recovery key, so that linked browsers can show full history. Only the user's own devices can open it. | Owner |
 | D-26 | 2026-12-26 | The server, web and library part of prototype PT-02 may start before checkpoint GT-1, on the same terms as D-20. | Owner |
+| D-27 | 2026-12-26 | The design changes from the QR linking prototype, CR-19 to CR-22, are accepted. | Owner |
 
 ## Working rules
 
