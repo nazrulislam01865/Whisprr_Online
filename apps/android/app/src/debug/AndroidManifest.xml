@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Development builds only: the camera for the phone tests, and unencrypted connections to this phone itself, which the USB cable carries to the computer. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application android:networkSecurityConfig="@xml/local_network" />
+</manifest>

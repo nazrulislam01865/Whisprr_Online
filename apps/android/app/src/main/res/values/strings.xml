@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every text people see is here, ready for Bangla in values-bn. Never put text in the code. -->
+<resources>
+    <string name="app_name">Whisprr Online</string>
+    <string name="welcome_title">Private chats, simple as that.</string>
+    <string name="welcome_not_ready">Sign-up is being built.</string>
+</resources>
