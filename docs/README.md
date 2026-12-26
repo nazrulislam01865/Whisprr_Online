@@ -1,8 +1,8 @@
 # Whisprr Online documentation
 
-Whisprr Online is a private chat application for Android and the web. This folder holds its blueprint, produced in five planning phases that the owner has approved. Product development has not started; prototypes have.
+Whisprr Online is a private chat application for Android and the web. This folder holds its blueprint, produced in five planning phases that the owner has approved. The server, web and library parts of four prototypes are done, and development of Stage 2 has started (D-33).
 
-**Next step:** complete [Stage 0](05-development-roadmap/stages-and-gates.md#stage-0-prepare) and the [owner actions](05-development-roadmap/risks-and-decisions.md#actions-for-the-owner).
+**Next step:** test sign-in, chat, linking and recovery on a real phone, using the first development version. The [owner actions](05-development-roadmap/risks-and-decisions.md#actions-for-the-owner) are still needed before the first real user.
 
 ## Phases
 
@@ -58,9 +58,11 @@ Whisprr Online is a private chat application for Android and the web. This folde
 | D-29 | 2026-12-26 | The server, web and library part of prototype PT-03 may start before checkpoint GT-1, on the same terms as D-20. | Owner |
 | D-30 | 2026-12-26 | The design changes from the recovery prototype, CR-24 to CR-26, are accepted. The stand-by device is tested first and decided later. | Owner |
 | D-31 | 2026-12-26 | The stand-by device (CR-27) is added to the design for people who turn recovery on, behind a switch so it can be turned off. | Owner |
+| D-32 | 2026-12-26 | The owner builds alone with Claude. A lawyer is engaged later. Running costs are not decided yet. | Owner |
+| D-33 | 2026-12-26 | Development of Stage 2 starts before checkpoint GT-2. Until the legal answers arrive there are no real users, no phone numbers of other people and no public launch. If PT-01 or PT-03 fails on a real phone, development stops for a decision. | Owner |
 
 ## Working rules
 
-- Planning work goes to the `planning/chat-app-discovery` branch, never directly to `main`.
-- Application source code is not changed during planning. Prototype code stays in `prototypes/` and is never used in the product.
-- The design ZIP, credentials and environment files are not committed.
+- Work goes to a branch and reaches `main` only through a pull request.
+- Product code lives in `apps/`, `services/` and `design/`. Prototype code stays in `prototypes/` and is never used in the product.
+- The repository is public. The design ZIP, credentials, signing keys and environment files are not committed.

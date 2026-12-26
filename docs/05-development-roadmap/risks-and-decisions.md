@@ -7,8 +7,8 @@ The full lists are in [Phase 2](../02-requirements/risks-and-questions.md#risks)
 | ID | Likelihood | Impact | Risk | Proposed response |
 |---|---|---|---|---|
 | R-21 | High | High | The schedule is wrong because it rests on judgement, not evidence | Revise at GT-2 and after each stage; show the owner early |
-| R-22 | High | High | The needed Android, web and encryption skills are hard to find or depend on one person | Confirm the team before GT-1; share knowledge through reviews |
-| R-23 | Medium | High | Legal answers arrive late or require a redesign | Engage the lawyer in Stage 0; do not pass GT-2 without answers |
+| R-22 | High | High | The needed Android, web and encryption skills are hard to find or depend on one person | The owner now works alone with Claude (D-32). Keep documents and automated tests complete enough for someone else to take over |
+| R-23 | Medium | High | Legal answers arrive late or require a redesign | Accepted by the owner for development only (D-33). No real user before GT-2b |
 | R-24 | Medium | High | The security review finds serious problems late | Have the design reviewed around Stage 3, before the full review |
 | R-25 | Medium | Medium | Google Play delays or rejects the app | Check rules in Stage 0; use test tracks early |
 | R-26 | Medium | High | Friends do not join together, so new users find nobody to talk to | Invite existing groups in the beta; make invitations easy |
@@ -31,12 +31,14 @@ After that, consider limiting web history to a recent period (R-01). This would 
 
 | ID | Action | Needed by | Blocks |
 |---|---|---|---|
-| Q-08 | Set the budget, team and target date | GT-1 | Starting work |
-| Q-27 | Choose a Bangladeshi lawyer | GT-1 | Legal answers |
+| Q-08 | Set the budget and target date. The team is decided (D-32) | GT-2b | The test server and SMS |
+| Q-33 | How many hours a week can the owner give? | After the phone tests | A new time estimate |
+| Q-27 | Choose a Bangladeshi lawyer (postponed, D-32) | GT-2b | Legal answers, so any real user |
+| Q-34 | Should the public repository become private? | Now | Nothing, but code already read by others cannot be taken back |
 | Q-14 | Choose a designer, and find editable design files | Stage 0 | Stage 2 screens |
 | Q-29 | Choose the internet domain | Stage 0 | Public accounts and the first real user |
-| Q-18 | Name the legal operator and confirm where data is held | GT-2 | Full development |
-| Q-22 | Set the minimum age with the lawyer | GT-2 | Sign-up design |
+| Q-18 | Name the legal operator and confirm where data is held | GT-2b | Any real user |
+| Q-22 | Set the minimum age with the lawyer | GT-2b | Any real user |
 | Q-17 | Confirm launching without iPhone users (assumed, AS-16) | GT-2 | None if unchanged |
 | Q-21 | Confirm that recovery can be skipped (assumed, AS-10) | Stage 3 | Recovery design |
 | Q-15 | Decide on a logo | Stage 5 | Store listing |
@@ -56,4 +58,4 @@ Once this phase is approved:
 2. Complete Stage 0 and hold GT-1.
 3. Begin PT-04 on a new branch, with a written result at the end.
 
-Application code starts only when the owner gives a separate go-ahead.
+Application code starts only when the owner gives a separate go-ahead. **The owner gave it on 2026-12-26 (D-33).**

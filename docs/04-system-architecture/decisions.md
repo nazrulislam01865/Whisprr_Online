@@ -71,7 +71,7 @@ The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-1
 | R-17 | Low | High | The authentication service does not support the smooth native login or session control needed | Server side confirmed in PT-04. Android still to test. Fallback: a hosted sign-in page |
 | R-18 | Medium | Medium | Delivered signals create too much traffic in large groups | Group them; if needed, show delivered only in one-to-one chats |
 | R-19 | Medium | Medium | False reports use invented message text | Tell reviewers the text is unproven; look for repeated reports; offer appeals |
-| R-20 | High | High | Too few people to operate, support and moderate the service | Name owners for operations, security and safety before launch |
+| R-20 | High | High | Too few people to operate, support and moderate the service. One owner now works alone with Claude (D-32) | Name a backup before the first real user (GT-2b), and owners for operations, security and safety before launch |
 | R-27 | Medium | High | A fault in the Matrix encryption library permanently loses the first message when two people start writing at the same moment (PT-02) | Report it and launch only with a fixed version. Fallback: maintain our own corrected copy, after a security review |
 | R-28 | High | Medium | Messages sent while someone has no working phone stay locked for good, even with the recovery key (PT-03) | With recovery on, the stand-by device prevents this (CR-27). It is experimental, so the app also warns the user and suggests linking a browser. People without recovery or a browser remain exposed |
 
