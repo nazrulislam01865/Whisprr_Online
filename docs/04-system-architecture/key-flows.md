@@ -105,7 +105,7 @@ The server stores the file but never sees its name, type or key. Synapse enforce
 | Lost the key, but has a linked browser | The browser can approve the phone and pass on the keys, then a new recovery key is made. **Prototype PT-03** |
 | Lost the key and all devices | Account, contacts and groups return. Old messages cannot be opened |
 
-In the last case the old key backup is deleted, a new one is started, the encryption identity is reset, and contacts see a security notice.
+**Starting fresh** (the last case): a new key backup and encryption identity are created, and contacts see a security notice. The old backup stays on the server, still locked, for 30 days (D-28). During that time the recovery key can restore it, and then the server deletes it. This protects against a mistaken tap, and against someone who takes over the phone number destroying the owner's history. The library deletes the old backup at once, so this needs our own steps, **to be tested in PT-03**.
 
 ## Contact someone new
 

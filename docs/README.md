@@ -53,6 +53,8 @@ Whisprr Online is a private chat application for Android and the web. This folde
 | D-25 | 2026-12-26 | An encrypted copy of each user's message keys is always kept on the server, even without a recovery key, so that linked browsers can show full history. Only the user's own devices can open it. | Owner |
 | D-26 | 2026-12-26 | The server, web and library part of prototype PT-02 may start before checkpoint GT-1, on the same terms as D-20. | Owner |
 | D-27 | 2026-12-26 | The design changes from the QR linking prototype, CR-19 to CR-22, are accepted. | Owner |
+| D-28 | 2026-12-26 | When someone starts fresh on a new phone, the old locked copy of their message keys is kept for 30 days. The recovery key can restore it during that time. | Owner |
+| D-29 | 2026-12-26 | The server, web and library part of prototype PT-03 may start before checkpoint GT-1, on the same terms as D-20. | Owner |
 
 ## Working rules
 

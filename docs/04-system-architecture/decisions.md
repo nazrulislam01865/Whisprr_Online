@@ -39,7 +39,7 @@ The lock in ADR-16 needs two hooks: `user_may_create_room` refuses a new chat wi
 
 ## Requirement changes
 
-The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-12-26 (D-21), and CR-15 to CR-22 on the same day (D-24, D-25, D-27). The documents have been updated.
+The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-12-26 (D-21), and CR-15 to CR-23 on the same day (D-24, D-25, D-27, D-28). The documents have been updated.
 
 | ID | Affects | Change |
 |---|---|---|
@@ -57,6 +57,7 @@ The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-1
 | CR-20 | Operations | Limit how many QR codes one network address can open |
 | CR-21 | Launch, release testing | Report the library fault that loses messages (R-27), do not launch without a fixed version, and test for it in every release |
 | CR-22 | Operations | Raise the limit on new chats, as CR-17 did for messages and invitations |
+| CR-23 | FR-BAK-05, start fresh | Keep the old locked key backup for 30 days after someone starts fresh, instead of deleting it at once. To be tested in PT-03 |
 
 ## Risks added
 

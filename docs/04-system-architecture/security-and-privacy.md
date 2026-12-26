@@ -16,7 +16,7 @@
 | Server or database is stolen | Message content is encrypted with keys the server lacks; sensitive fields are encrypted | Membership, timing, names and settings are exposed |
 | A dishonest or compromised server adds a hidden device | Each user's devices are signed by their own identity; apps send only to signed devices and hide messages from unsigned ones; security code comparison | Users who ignore a security notice are at risk |
 | Compromised web server sends harmful code | Strict content security policy, controlled releases, file integrity checks, alerts on unexpected changes | Cannot be fully prevented for a web app (R-06) |
-| Phone number is taken over | Optional PIN, notice to the old phone, security notices to contacts | Without a PIN, the attacker gains the account but not old messages |
+| Phone number is taken over | Optional PIN, notice to the old phone, security notices to contacts | Without a PIN, the attacker gains the account but not old messages. They cannot destroy the locked old message keys for 30 days (to be tested in PT-03) |
 | Leftover browser login opens the wrong account, or is used by another app | Custom login pages accept only a login made in the same request, or a browser code the phone has just confirmed; browser session closed afterwards | Depends on the custom pages, so they are tested with every update |
 | Login ticket is stolen | Works once, for one minute, and only with the requesting app's secret | Malware controlling the phone |
 | Phone is stolen while unlocked | Screen lock before linking a browser or showing security settings; remote sign-out by registering on a new phone | Visible messages can be read |

@@ -28,6 +28,7 @@ As a returning user, I want to keep my account on a new phone.
 - Given I set a PIN, when I verify by SMS, then I must also enter the PIN.
 - Given I turned on recovery, when I enter the correct recovery key, then my messages are restored.
 - Given I did not turn on recovery or lost the key, then I can carry on without old messages, after a clear explanation.
+- Given I started fresh, when I find my recovery key within 30 days, then I can still restore my old messages.
 - Given I start using the new phone, then my contacts see that my security code changed.
 
 ### US-03 Manage my account
