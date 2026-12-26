@@ -24,8 +24,12 @@ write('homeserver.yaml', {
   macaroon_secret_key: s(), form_secret: s(), report_stats: false, trusted_key_servers: [],
   federation_domain_whitelist: [], enable_registration: false,
   // The normal limit of 10 quick messages, then one every 5 seconds, is too low for chat.
-  rc_message: { per_second: 5, burst_count: 100 },
+  rc_message: process.env.FAST_SEND ? { per_second: 5000, burst_count: 5000 } : { per_second: 5, burst_count: 100 },
+  // QR sign-in is still experimental in Synapse. The web library supports only this older version.
+  experimental_features: { msc4108_enabled: true },
   // Synapse normally allows about 10 invitations at once, then one every 3 seconds. A 256-member group needs more.
+  // The default allows only about 10 new chats at once for each person.
+  rc_room_creation: { per_second: 1, burst_count: 50 },
   rc_invites: { per_room: { per_second: 50, burst_count: 300 }, per_issuer: { per_second: 50, burst_count: 300 } },
   rc_joins: { local: { per_second: 50, burst_count: 300 } }, rc_joins_per_room: { per_second: 50, burst_count: 300 }, presence: { enabled: false }, user_directory: { enabled: false },
   matrix_authentication_service: { enabled: true, endpoint: 'http://localhost:8080/', secret: shared },
@@ -41,6 +45,7 @@ const mas = (templates) => ({
   templates: { path: templates, assets_manifest: '/mas/share/manifest.json', translations_path: '/mas/share/translations/' },
   secrets: { encryption: s0, keys: [{ kid: 'test', key }] },
   passwords: { enabled: false },
+  oauth: { device_code_user_code_auto_fill_enabled: true },
   experimental: { access_token_ttl: 3600 }, // long enough for the group test
   account: { email_change_allowed: false, displayname_change_allowed: false, password_registration_enabled: false,
     password_change_allowed: false, password_recovery_enabled: false, account_deactivation_allowed: false },
@@ -64,3 +69,8 @@ write('identity.json', { ids, adminSecret, upstreamSecret, phoneKey: s(), cookie
 const t = readFileSync('config/templates/consent.html', 'utf8').replaceAll('@@ANDROID_CLIENT@@', ids.android);
 writeFileSync('.run/templates/pages/consent.html', t);
 writeFileSync('.run/templates/pages/account/logged_out.html', readFileSync('config/templates/logged_out.html'));
+// Browser linking: the standard approval page stays, with its warning, but approves by itself when the
+// Whisprr service confirms that the phone has just approved this exact code.
+const page = '.run/templates/pages/device_consent.html', original = readFileSync(page, 'utf8'), mark = '{% elif grant.state == "rejected" %}';
+if (original.split(mark).length !== 2 || !original.includes('id="confirm_device"') || !original.includes('value="consent"')) throw new Error('the standard approval page has changed; review it');
+writeFileSync(page, original.replace(mark, readFileSync('config/templates/device_confirm.html', 'utf8') + mark));

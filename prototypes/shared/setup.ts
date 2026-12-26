@@ -1,17 +1,18 @@
-// Starts the native program and the web page, and offers short helpers to the scenarios.
+// Starts the native program, serves the prototype's web page, and offers short helpers to the scenarios.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
-import { chromium, HS, login, http } from '../../shared/client.ts'; // also moves into prototypes/shared
-import { ready, sh } from '../../shared/harness.ts';
+import { dirname } from 'node:path';
+import { chromium, HS, MAS, login, http } from './client.ts'; // also moves into prototypes/shared
+import { ready, sh } from './harness.ts';
 
-const here = import.meta.dirname + "/..";
+const dist = dirname(process.argv[1]) + '/../web/dist'; // each prototype has its own page
 await ready();
 export const browser = await chromium.launch();
 export const store = sh('mktemp -d').trim();
 
-const child = spawn(process.env.NATIVE ?? here + '/native/target/debug/native-client', { stdio: ['pipe', 'pipe', 'inherit'] });
+const child = spawn(process.env.NATIVE ?? import.meta.dirname + '/native/target/debug/native-client', { stdio: ['pipe', 'pipe', 'inherit'] });
 const open = new Map<number, [(v: any) => void, (e: Error) => void]>();
 let n = 0;
 createInterface({ input: child.stdout }).on('line', (l) => {
@@ -23,11 +24,11 @@ child.on('exit', () => { for (const [, no] of open.values()) no(new Error('nativ
 export const native = (op: string, args: object = {}): Promise<any> => new Promise((yes, no) => { open.set(++n, [yes, no]); child.stdin.write(JSON.stringify({ ...args, op, id: n }) + '\n'); });
 
 // Strict page rules, as planned for the real web app. The encryption module needs 'wasm-unsafe-eval'.
-export const CSP = `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' ${HS}; object-src 'none'; base-uri 'none'`;
+export const CSP = `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' ${HS} ${MAS} http://localhost:8009; object-src 'none'; base-uri 'none'`;
 const types: any = { html: 'text/html', js: 'text/javascript', wasm: 'application/wasm' };
 const site = createServer((q, r) => {
   const p = q.url === '/' ? '/index.html' : q.url!;
-  try { const b = readFileSync(here + '/web/dist' + p.replaceAll('..', '')); r.writeHead(200, { 'content-type': types[p.split('.').pop()!], 'content-security-policy': CSP }); r.end(b); } catch { r.writeHead(404).end(); }
+  try { const b = readFileSync(dist + p.replaceAll('..', '')); r.writeHead(200, { 'content-type': types[p.split('.').pop()!], 'content-security-policy': CSP }); r.end(b); } catch { r.writeHead(404).end(); }
 }).listen(9999, '127.0.0.1');
 
 export type Person = { user: string; device: string; token: string };

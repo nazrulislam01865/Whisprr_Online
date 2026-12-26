@@ -113,10 +113,60 @@ const provider = new Provider('http://localhost:9000', {
 });
 async function interaction(req: IncomingMessage, res: ServerResponse) {
   const { params } = await provider.interactionDetails(req, res);
+  if (!params.wh_ticket) { // approving a browser, not signing in a phone
+    return provider.interactionFinished(req, res, { login: { accountId: linkSignIn(req), remember: false } }, { mergeWithLastSubmission: false });
+  }
   const t = redeem(params.wh_ticket as string, params.wh_challenge as string, params.wh_client as string);
   // Server-enforced: the old phone is signed out before the new one gets a session.
   if (t.client === cfg.ids.android) log('old_phone_sessions_ended', { count: await endPhoneSessions(t.account) });
   await provider.interactionFinished(req, res, { login: { accountId: t.account, remember: false } }, { mergeWithLastSubmission: false });
+}
+
+// --- Linked browsers ---
+// The phone approves one exact code. Its ticket opens the login server's approval page in the phone's browser
+// without another SMS code, and is useless for any other code, account or browser.
+const MAX_BROWSERS = 4;
+type Link = { account: string; code: string; expires: number; stage: 'ticket' | 'open' | 'signed_in' | 'confirmed' };
+const links = new Map<string, Link>();
+const plain = (c: string) => c.toUpperCase().replace(/[^A-Z0-9]/g, '');
+const cookie = (req: IncomingMessage) => links.get(hash(/(?:^|;\s*)wh_link=([\w-]+)/.exec(req.headers.cookie ?? '')?.[1] ?? ''));
+async function phoneOf(req: IncomingMessage) {
+  const r = await fetch('http://localhost:8008/_matrix/client/v3/account/whoami', { headers: { authorization: req.headers.authorization ?? '' } });
+  if (!r.ok) throw new Refused(401, 'not_signed_in');
+  const me: any = await r.json(), account = me.user_id.slice(1).split(':')[0];
+  const phones = await sessions(account, cfg.ids.android);
+  if (!phones.some((x: any) => x.attributes.scope.split(' ').some((v: string) => v.endsWith(':device:' + me.device_id)))) throw new Refused(403, 'phone_only');
+  return account;
+}
+async function sessions(account: string, client: string) {
+  return (await adminApi('GET', `/oauth2-sessions?filter[user]=${await userId(account)}&filter[client]=${client}&filter[status]=active&page[first]=100`)).data;
+}
+async function approveLink(account: string, uri: string) {
+  const u = new URL(uri), code = plain(u.searchParams.get('code') ?? '');
+  if (u.origin !== 'http://localhost:8080' || u.pathname !== '/link' || !code) throw new Refused(400, 'invalid_address');
+  const waiting = [...links.values()].filter((l) => l.account === account && l.code !== code && l.stage !== 'ticket' && l.expires > now()).length;
+  const linked = (await sessions(account, cfg.ids.web)).length;
+  if (linked + waiting >= MAX_BROWSERS) throw new Refused(409, 'too_many_browsers');
+  const ticket = token();
+  links.set(hash(ticket), { account, code, expires: now() + TICKET_MS, stage: 'ticket' });
+  return `http://localhost:9000/v1/links/open?ticket=${ticket}`;
+}
+function openLink(ticket: string, res: ServerResponse) {
+  const l = links.get(hash(ticket)); links.delete(hash(ticket));
+  if (!l || l.stage !== 'ticket' || l.expires < now()) throw new Refused(400, 'ticket_unknown');
+  const c = token(); links.set(hash(c), { ...l, stage: 'open' });
+  res.writeHead(303, { 'set-cookie': `wh_link=${c}; HttpOnly; SameSite=Lax; Path=/; Max-Age=60`, location: 'http://localhost:8080/link?code=' + l.code }).end();
+}
+function linkSignIn(req: IncomingMessage) {
+  const l = cookie(req);
+  if (!l || l.stage !== 'open' || l.expires < now()) throw new Refused(400, 'ticket_unknown');
+  l.stage = 'signed_in';
+  return l.account;
+}
+function linkConfirmed(req: IncomingMessage, code: string) {
+  const l = cookie(req);
+  if (!l || l.stage !== 'signed_in' || l.expires < now() || l.code !== plain(code)) throw new Refused(403, 'not_confirmed');
+  l.stage = 'confirmed';
 }
 
 async function body(req: IncomingMessage) {
@@ -140,6 +190,27 @@ createServer(async (req, res) => {
       if (!r.ok) throw new Refused(401, 'not_signed_in');
       const me: any = await r.json(), account = me.user_id.slice(1).split(':')[0];
       return json(200, { browserSessionsEnded: await endBrowserSessions(account), otherPhonesEnded: await endPhoneSessions(account, me.device_id) });
+    }
+    if (url.pathname === '/v1/links/open') return openLink(url.searchParams.get('ticket') ?? '', res);
+    if (url.pathname === '/v1/links/confirmed') {
+      res.setHeader('access-control-allow-origin', 'http://localhost:8080'); res.setHeader('access-control-allow-credentials', 'true');
+      linkConfirmed(req, url.searchParams.get('code') ?? ''); return json(200, {});
+    }
+    if (url.pathname.startsWith('/v1/links')) {
+      const account = await phoneOf(req);
+      if (req.method === 'POST' && url.pathname === '/v1/links/approve') return json(200, { url: await approveLink(account, (await body(req)).uri) });
+      if (req.method === 'POST' && url.pathname === '/v1/links/complete') {
+        for (const [k, l] of links) if (l.account === account && l.stage === 'confirmed') links.delete(k);
+        return json(200, { browserSessionsEnded: await endBrowserSessions(account) });
+      }
+      const list = await sessions(account, cfg.ids.web);
+      if (req.method === 'GET') return json(200, { browsers: list.map((x: any) => ({ id: x.id, device: /:device:(\S+)/.exec(x.attributes.scope)?.[1], lastActive: x.attributes.last_active_at ?? x.attributes.created_at })) });
+      if (req.method === 'DELETE') {
+        const id = url.pathname.split('/')[3], chosen = list.filter((x: any) => !id || x.id === id);
+        if (!chosen.length) throw new Refused(404, 'not_found');
+        for (const x of chosen) await adminApi('POST', `/oauth2-sessions/${x.id}/finish`);
+        return json(200, { removed: chosen.length });
+      }
     }
     if (url.pathname === '/test/sms') return json(200, { code: outbox.get(url.searchParams.get('phone')!) });
     if (url.pathname === '/test/advance') { offset += Number(url.searchParams.get('ms')); return json(200, {}); }

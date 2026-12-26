@@ -9,7 +9,7 @@ use futures_util::{StreamExt, stream};
 use matrix_sdk::{
     Client, Room, RoomMemberships, RoomState, SessionMeta, SessionTokens,
     attachment::AttachmentConfig,
-    authentication::matrix::MatrixSession,
+    authentication::{matrix::MatrixSession, oauth::qrcode::{ContinuationMessageSender, GrantLoginProgress, QrCodeData, QrProgress}},
     config::SyncSettings,
     encryption::{BackupDownloadStrategy, EncryptionSettings},
     event_handler::RawEvent,
@@ -30,12 +30,15 @@ use matrix_sdk::{
 };
 use matrix_sdk_base::crypto::{CollectStrategy, DecryptionSettings, TrustRequirement};
 use serde_json::{Value, json};
-use tokio::{io::{AsyncBufReadExt, BufReader}, sync::RwLock, task::JoinHandle};
+use tokio::{io::{AsyncBufReadExt, BufReader}, sync::{RwLock, watch}, task::JoinHandle};
 
 /// One received message. `body` is empty until it can be decrypted.
 #[derive(Clone)]
 struct Entry { room: OwnedRoomId, id: OwnedEventId, sender: String, at: u64, raw: Value, body: Option<String>, media: Option<MediaRequestParameters> }
-struct User { client: Client, seen: Arc<Mutex<Vec<Entry>>>, sync: JoinHandle<()> }
+struct User { client: Client, seen: Arc<Mutex<Vec<Entry>>>, sync: Mutex<JoinHandle<()>>, link: Mutex<Option<watch::Receiver<Link>>> }
+/// How far linking a browser has got.
+#[derive(Clone, Default)]
+struct Link { check: Option<String>, uri: Option<String>, go_on: Option<ContinuationMessageSender>, end: Option<Result<(), String>> }
 type Users = Arc<RwLock<HashMap<String, Arc<User>>>>;
 
 fn now() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis() as u64 }
@@ -97,9 +100,13 @@ async fn start(c: &Value) -> Result<User> {
     });
     let settings = SyncSettings::default().timeout(Duration::from_secs(20));
     client.sync_once(settings.clone().timeout(Duration::ZERO)).await?;
-    let c2 = client.clone();
-    let sync = tokio::spawn(async move { loop { if let Err(e) = c2.sync(settings.clone()).await { eprintln!("sync: {e}"); tokio::time::sleep(Duration::from_secs(1)).await; } } });
-    Ok(User { client, seen, sync })
+    let sync = Mutex::new(keep_syncing(&client, 20));
+    Ok(User { client, seen, sync, link: Default::default() })
+}
+
+fn keep_syncing(client: &Client, seconds: u64) -> JoinHandle<()> {
+    let (c, settings) = (client.clone(), SyncSettings::default().timeout(Duration::from_secs(seconds)));
+    tokio::spawn(async move { loop { if let Err(e) = c.sync(settings.clone()).await { eprintln!("sync: {e}"); tokio::time::sleep(Duration::from_secs(1)).await; } } })
 }
 
 /// Tries again on messages whose key arrived after the message did.
@@ -119,7 +126,7 @@ async fn run(users: Users, c: Value) -> Result<Value> {
     if op == "start" { let u = start(&c).await?; users.write().await.insert(text(&c, "name")?.into(), Arc::new(u)); return Ok(json!({})); }
     if op == "stop" {
         let u = users.write().await.remove(text(&c, "name")?).context("unknown user")?;
-        u.sync.abort();
+        u.sync.lock().unwrap().abort();
         return Ok(json!({}));
     }
     // Starts many people, a few at a time.
@@ -169,6 +176,10 @@ async fn run(users: Users, c: Value) -> Result<Value> {
             // Wait for the invitation to arrive, as a real person would. Old keys, if shared, arrive with it.
             for _ in 0..50 { if u.client.get_room(room_id.as_deref().context("room")?).is_some_and(|r| r.state() == RoomState::Invited) { break } tokio::time::sleep(Duration::from_millis(100)).await; }
             u.client.join_room_by_id(room_id.as_deref().context("room")?).await?; json!({}) }
+        // Stops and continues receiving, like a phone with a poor connection.
+        // The other waiting time avoids Synapse's saved answer to the interrupted request.
+        "pause" => { u.sync.lock().unwrap().abort(); json!({}) }
+        "resume" => { *u.sync.lock().unwrap() = keep_syncing(&u.client, 19); json!({}) }
         "leave" => { room()?.leave().await?; json!({}) }
         "invite" => { room()?.invite_user_by_id(&UserId::parse(text(&c, "user")?)?).await?; json!({}) }
         "remove" => { room()?.kick_user(&UserId::parse(text(&c, "user")?)?, None).await?; json!({}) }
@@ -204,6 +215,57 @@ async fn run(users: Users, c: Value) -> Result<Value> {
             Ok(v) => json!({ "body": v["content"]["body"] }),
             Err(e) => json!({ "error": format!("{e:#}") }),
         },
+        // Every account has an encrypted key backup, even without a recovery key (D-25).
+        "backup" => { u.client.encryption().recovery().enable_backup().await?; json!({}) }
+        "backup_done" => { u.client.encryption().backups().wait_for_steady_state().await?; json!({}) }
+        // "qr" holds the bytes a camera would read.
+        "link_scan" => {
+            let qr = QrCodeData::from_bytes(&B64.decode(text(&c, "qr")?)?)?;
+            let (tx, mut rx) = watch::channel(Link::default());
+            let client = u.client.clone();
+            tokio::spawn(async move {
+                let oauth = client.oauth();
+                let grant = oauth.grant_login_with_qr_code().scan(&qr);
+                let mut steps = grant.subscribe_to_progress();
+                let t = tx.clone();
+                let watcher = tokio::spawn(async move { while let Some(s) = steps.next().await { match s {
+                    GrantLoginProgress::EstablishingSecureChannel(QrProgress { check_code }) => t.send_modify(|l| l.check = Some(format!("{:02}", check_code))),
+                    GrantLoginProgress::WaitingForAuth { verification_uri, continuation_sender } => t.send_modify(|l| { l.uri = Some(verification_uri.to_string()); l.go_on = Some(continuation_sender) }),
+                    _ => {}
+                }}});
+                let r = grant.await.map_err(|e| e.to_string());
+                watcher.abort();
+                tx.send_modify(|l| l.end = Some(r));
+            });
+            let l = rx.wait_for(|l| l.check.is_some() || l.end.is_some()).await?.clone();
+            if let Some(Err(e)) = l.end { bail!("{e}") }
+            *u.link.lock().unwrap() = Some(rx);
+            json!({ "check": l.check })
+        }
+        "link_address" => {
+            let mut rx = u.link.lock().unwrap().clone().context("not linking")?;
+            let l = rx.wait_for(|l| l.uri.is_some() || l.end.is_some()).await?.clone();
+            if let Some(Err(e)) = l.end { bail!("{e}") }
+            json!({ "uri": l.uri })
+        }
+        "link_finish" => {
+            let mut rx = u.link.lock().unwrap().take().context("not linking")?;
+            let go_on = rx.borrow().go_on.clone().context("nothing to approve")?;
+            if c["approve"].as_bool().unwrap_or(false) { go_on.confirm().await?; } else { go_on.cancel().await?; }
+            match rx.wait_for(|l| l.end.is_some()).await?.end.clone() { Some(Err(e)) => bail!("{e}"), _ => json!({}) }
+        }
+        // Sends numbered messages. The text can be worked out from the label and number, so nothing is missed.
+        "send_many" => {
+            let (room, label) = (room()?, text(&c, "label")?.to_owned());
+            let (from, step, count) = (c["from"].as_u64().unwrap_or(0), c["step"].as_u64().unwrap_or(1), c["count"].as_u64().context("count")?);
+            let mut ids = vec![];
+            for i in 0..count {
+                let n = from + i * step;
+                let content = AnyMessageLikeEventContent::RoomMessage(RoomMessageEventContent::text_plain(format!("{label} #{n} নমস্কার, see you at the market at {}:{:02} 🙂", n % 24, n % 60)));
+                ids.push(room.send(content).await?.response.event_id);
+            }
+            json!({ "events": ids })
+        }
         "recovery" => json!({ "key": u.client.encryption().recovery().enable().await? }),
         "members" => json!({ "count": room()?.members(RoomMemberships::JOIN).await?.len() }),
         _ => bail!("unknown command {op}"),
