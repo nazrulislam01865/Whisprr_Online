@@ -9,6 +9,7 @@ export NATIVE="$CARGO_TARGET_DIR/debug/native-client"
 export WEB="$PWD/../pt-02-qr-linking/web/dist" # the linked browser is PT-02's page
 cargo build --quiet --locked --manifest-path ../shared/native/Cargo.toml
 (cd ../pt-02-qr-linking/web && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && node build.mjs)
-FAST_SEND=1 CONSENT_MODE=auto ../shared/start.sh
+STANDBY=1 FAST_SEND=1 CONSENT_MODE=auto ../shared/start.sh
 node tests/run.ts
 node tests/history.ts
+node tests/standby.ts

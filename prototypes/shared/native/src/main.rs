@@ -32,8 +32,8 @@ use matrix_sdk::{
     },
 };
 use matrix_sdk_base::crypto::{
-    CollectStrategy, DecryptionSettings, TrustRequirement, encrypt_room_key_export,
-    olm::ExportedRoomKey, secret_storage::SecretStorageKey, store::types::BackupDecryptionKey,
+    CollectStrategy, DecryptionSettings, OlmMachine, TrustRequirement, encrypt_room_key_export,
+    olm::ExportedRoomKey, secret_storage::SecretStorageKey, store::types::{BackupDecryptionKey, DEHYDRATION_KEY_SECRET_NAME, DehydratedDeviceKey},
 };
 use serde_json::{Value, json};
 use tokio::{io::{AsyncBufReadExt, BufReader}, sync::{RwLock, watch}, task::JoinHandle};
@@ -132,7 +132,7 @@ async fn retry(u: &User) {
 }
 
 // ---- Recovery ----
-const SECRETS: [&str; 4] = ["m.cross_signing.master", "m.cross_signing.self_signing", "m.cross_signing.user_signing", "m.megolm_backup.v1"];
+const SECRETS: [&str; 5] = [DEHYDRATION_KEY_SECRET_NAME, "m.cross_signing.master", "m.cross_signing.self_signing", "m.cross_signing.user_signing", "m.megolm_backup.v1"];
 
 async fn account_data(client: &Client, kind: &str) -> Result<Value> {
     Ok(match client.account().fetch_account_data(GlobalAccountDataEventType::from(kind)).await? { Some(r) => serde_json::from_str(r.json().get())?, None => Value::Null })
@@ -163,8 +163,16 @@ async fn new_backup(client: &Client) -> Result<Option<String>> {
 async fn clear_secrets(client: &Client) -> Result<()> {
     let old = account_data(client, "m.secret_storage.default_key").await?["key"].as_str().map(str::to_owned);
     set_account_data(client, "m.secret_storage.default_key", json!({})).await?;
-    for s in SECRETS { set_account_data(client, s, json!({})).await?; }
+    client.encryption().dehydrated_devices().delete().await?;
+    for s in SECRETS { if !account_data(client, s).await?.is_null() { set_account_data(client, s, json!({})).await?; } }
     if let Some(o) = old { set_account_data(client, &format!("m.secret_storage.key.{o}"), json!({})).await?; }
+    Ok(())
+}
+/// Synapse tells contacts about a stand-by device before it has stored its keys, and does not tell them again.
+/// Contacts who look at once find no keys, and never use the device. Renaming this phone makes them look again.
+async fn announce(client: &Client) -> Result<()> {
+    let id = client.device_id().context("device")?.to_owned();
+    client.rename_device(&id, "Phone").await?;
     Ok(())
 }
 async fn delete_backup(client: &Client, version: Option<String>) -> Result<()> {
@@ -356,8 +364,17 @@ async fn run(users: Users, c: Value) -> Result<Value> {
             let old_version = new_backup(&u.client).await?;
             let key = u.client.encryption().recovery().reset_key().await?; // also stores the new backup key
             let id = account_data(&u.client, "m.secret_storage.default_key").await?["key"].as_str().context("key id")?.to_owned();
+            // A stand-by device needs a new key too, and must itself be replaced.
+            if account_data(&u.client, DEHYDRATION_KEY_SECRET_NAME).await?["encrypted"].is_object() {
+                let store = u.client.encryption().secret_storage().open_secret_store(&key).await?;
+                let d = u.client.encryption().dehydrated_devices();
+                d.stop();
+                let k = d.reset_key(&store).await?;
+                d.create(None, &k).await?;
+                announce(&u.client).await?;
+            }
             // The library leaves the old entries in place, and the old key would still open them.
-            for s in SECRETS { let v = account_data(&u.client, s).await?; set_account_data(&u.client, s, json!({ "encrypted": { &id: v["encrypted"][&id] } })).await?; }
+            for s in SECRETS { let v = account_data(&u.client, s).await?; if v.is_null() { continue } set_account_data(&u.client, s, json!({ "encrypted": { &id: v["encrypted"][&id] } })).await?; }
             if let Some(o) = old_id { set_account_data(&u.client, &format!("m.secret_storage.key.{o}"), json!({})).await?; }
             delete_backup(&u.client, old_version).await?;
             json!({ "key": key })
@@ -403,16 +420,51 @@ async fn run(users: Users, c: Value) -> Result<Value> {
         // An attacker with a recovery key and a copy of the server's data: which secrets open?
         "try_key" => {
             let (key, data) = (text(&c, "key")?, c["data"].as_object().context("data")?);
-            let (mut opens, mut backup) = (vec![], vec![]);
+            let (mut opens, mut backup, mut standby) = (vec![], vec![], vec![]);
             for (kind, about) in data {
                 let Some(id) = kind.strip_prefix("m.secret_storage.key.") else { continue };
                 let Some(k) = open_with(key, id, about) else { continue };
                 for s in SECRETS { if let Some(v) = unlock(&k, id, s, &data.get(s).cloned().unwrap_or_default()) {
                     opens.push(s);
+                    if s == DEHYDRATION_KEY_SECRET_NAME { standby.push(v.clone()); }
                     if s == "m.megolm_backup.v1" { backup.push(json!(BackupDecryptionKey::from_base64(&v)?.to_backup_info())); }
                 }}
             }
-            json!({ "opens": opens, "backup": backup })
+            json!({ "opens": opens, "backup": backup, "standby": standby })
+        }
+        // Opens the stand-by device if there is one, reads the keys it collected, and leaves a new one.
+        "standby" => {
+            let store = u.client.encryption().secret_storage().open_secret_store(text(&c, "key")?).await?;
+            let d = u.client.encryption().dehydrated_devices();
+            if !d.is_supported().await? { bail!("the server does not support stand-by devices") }
+            let (t, mut events) = (Instant::now(), std::pin::pin!(d.state_stream()));
+            // The library's own "start" replaces the device even if reading it failed, which would lose its keys.
+            // Turning recovery off leaves an empty entry, which the library cannot read.
+            let made = account_data(&u.client, DEHYDRATION_KEY_SECRET_NAME).await?["encrypted"].is_object();
+            let saved = if made { store.get_secret(SecretName::from(DEHYDRATION_KEY_SECRET_NAME)).await? } else { None };
+            let key = match saved {
+                Some(k) => {
+                    let k = DehydratedDeviceKey::from_slice(&B64.decode(k.trim_end_matches('=').to_owned() + "=")?)?;
+                    d.rehydrate(&k).await?;
+                    k
+                }
+                None => d.reset_key(&store).await?,
+            };
+            d.create(None, &key).await?;
+            if c["announce"].as_bool().unwrap_or(true) { announce(&u.client).await?; }
+            let mut keys = Value::Null;
+            while let Ok(Some(Ok(e))) = tokio::time::timeout(Duration::from_millis(10), events.next()).await {
+                if let matrix_sdk::encryption::dehydrated_devices::DehydratedDeviceEvent::RehydrationCompleted { room_keys_imported, .. } = e { keys = json!(room_keys_imported); }
+            }
+            json!({ "keys": keys, "ms": t.elapsed().as_millis() as u64 })
+        }
+        // An attacker with a stand-by key and the device stored on the server.
+        "try_standby" => {
+            let m = OlmMachine::new(&UserId::parse(text(&c, "user")?)?, "ATTACKER00".into()).await;
+            let bytes = B64.decode(text(&c, "secret")?.trim_end_matches('=').to_owned() + "=")?;
+            let k = DehydratedDeviceKey::from_slice(&bytes)?;
+            let data = Raw::from_json(serde_json::value::to_raw_value(&c["device"])?);
+            json!({ "opens": m.dehydrated_devices().rehydrate(&k, text(&c, "standby_id")?.into(), data).await.is_ok() })
         }
         // A new phone asks a linked browser to approve it. Both show the same three numbers.
         "ask_browser" => {

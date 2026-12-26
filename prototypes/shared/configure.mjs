@@ -26,7 +26,8 @@ write('homeserver.yaml', {
   // The normal limit of 10 quick messages, then one every 5 seconds, is too low for chat.
   rc_message: process.env.FAST_SEND ? { per_second: 5000, burst_count: 5000 } : { per_second: 5, burst_count: 100 },
   // QR sign-in is still experimental in Synapse. The web library supports only this older version.
-  experimental_features: { msc4108_enabled: true },
+  // STANDBY=1 also allows a locked stand-by device, which collects message keys while no phone works.
+  experimental_features: { msc4108_enabled: true, msc3814_enabled: !!process.env.STANDBY },
   // Synapse normally allows about 10 invitations at once, then one every 3 seconds. A 256-member group needs more.
   // The default allows only about 10 new chats at once for each person.
   rc_room_creation: { per_second: 1, burst_count: 50 },

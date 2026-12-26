@@ -38,7 +38,7 @@ const site = createServer((q, r) => {
 }).listen(9999, '127.0.0.1');
 
 export type Person = { user: string; device: string; token: string };
-let phones = Date.now() % 9000; // new invented numbers each time
+let phones = Math.floor(Date.now() / 250) % 9000; // new invented numbers, not repeated within half an hour
 export const phoneNumber = () => `+880180000${String(1000 + phones++).slice(-4)}`;
 export async function signIn(phone: string, device: string, kind: 'android' | 'web' = 'android'): Promise<Person> {
   const c = await browser.newContext();
