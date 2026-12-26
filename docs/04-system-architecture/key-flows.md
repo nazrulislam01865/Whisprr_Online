@@ -113,7 +113,7 @@ The server stores the file but never sees its name, type or key. Synapse enforce
 
 1. **Turning recovery on** creates it. The recovery key can open it.
 2. **The phone then renames itself**, which makes contacts' apps look at the account's devices again. Without this step, some contacts never use the stand-by device, because of a fault in Synapse.
-3. **Recovering** reads the collected keys first, saves them in the key backup, and only then makes a new stand-by device. The library's ready-made function must not be used, because it can replace the device after a failed read and destroy the keys.
+3. **Recovering** reads the collected keys first, then loads the key backup, waits until all keys are saved in the backup, and only then makes a new stand-by device. The order matters: the library saves collected keys without comparing them, so if the backup is loaded first, a collected key can replace a better copy and older messages stay locked. The library's ready-made function must not be used, because it can replace the device after a failed read and destroy the keys.
 4. **Replacing the recovery key** makes a new one. **Turning recovery off** or **starting fresh** deletes it, so keys it had collected are not in the 30-day copy.
 
 The feature is experimental, so a switch can turn it off. Messages from the gap then stay locked, as they would without it, and nothing else changes.

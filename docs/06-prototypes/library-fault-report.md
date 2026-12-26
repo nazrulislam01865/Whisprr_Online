@@ -41,3 +41,31 @@ When testing against Synapse, use a different sync timeout in step 7. Otherwise 
 **Possible fix**
 
 Before adding a session in `receive_to_device_event`, look for one with the same room and session ID in `changes.inbound_group_sessions`, and keep the better one. A quick trial that compared only the ratchet index solved the problem in 3 of 3 runs, against 0 of 6 without it. A complete fix should also compare the sender's trust level, as `merge_received_group_session` does.
+
+---
+
+# Second report
+
+**Not posted yet.** The same three steps apply. Found on 2026-12-26 with the Android app, not by the prototypes.
+
+**Title:** Rehydrating a dehydrated device overwrites better room keys already in the store
+
+**Version:** seen with the Kotlin package `sdk-android` 2026.12.22. The cause was read in the source of `matrix-sdk-crypto` 0.21.0, which is older.
+
+**What happens**
+
+If the store already holds a Megolm session from the key backup, and the dehydrated device received the same session at a later index, rehydrating replaces the better session with the worse one. Messages before that index can then not be decrypted.
+
+**How to repeat it**
+
+1. Alice has a key backup and a dehydrated device. Bob shares a room key with her at index 0, and it is backed up.
+2. Alice's only device signs out. Bob keeps using the same Megolm session and shares it with the dehydrated device at index 10.
+3. Alice signs in on a new device, restores the backup, and then rehydrates the dehydrated device.
+
+**Expected:** Alice can decrypt every message.
+
+**Actual:** messages 0 to 9 fail with `unknown message index, first known index 10, index of the message 0`.
+
+**Likely cause:** `RehydratedDevice::receive_events` saves the received sessions with `save_inbound_group_sessions`, without calling `merge_received_group_session` first.
+
+**Workaround:** rehydrate first, and import the backup afterwards. Importing keeps the better session.

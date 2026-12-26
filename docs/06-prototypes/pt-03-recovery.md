@@ -64,6 +64,7 @@ This is a locked, sleeping device on the server. It collects message keys while 
 |---|---|
 | **Server fault** | Synapse announces the device before storing its keys, and does not announce it again. Across all runs, only 4 to 9 of 10 contacts who were online used it. Renaming the user's own phone afterwards makes contacts look again, and then all 10 did |
 | **Library hazard** | The library's ready-made "start" function replaces the device even if reading it failed, which would destroy the collected keys. Our steps make a new one only after the old one has been read |
+| **Order of recovery** | Found later, with the Android app: if the backup is loaded before the device is read, a collected key can replace a better copy, and older messages stay locked. [Reading the device first](library-fault-report.md#second-report) solves it. The scenarios here did not cover this case |
 | **Experimental** | The feature is marked experimental in Synapse and unstable in the library. An update could change or remove it |
 | **Someone with only the SMS code** | They can replace or delete the device, so messages from that time may be lost. They cannot read anything, and an unsigned replacement gets no keys |
 | **More for the recovery key to open** | Someone with the recovery key and account access could already read the full history. This adds messages sent while the phone was lost |
