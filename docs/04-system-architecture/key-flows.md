@@ -111,6 +111,9 @@ In the last case the encryption identity is reset, and contacts see a security n
 
 Before the last admin leaves, the app makes the longest-standing member admin. If an account is deleted, the Whisprr service does this instead.
 
+- Every group is created with history set to `joined`, and this cannot be changed later (ADR-16).
+- When many people are added at once, the app adds them in batches and shows progress.
+
 ## Block someone
 
 1. The block is saved in the Whisprr service, which hides the blocker's photo and last seen and prevents new invitations.

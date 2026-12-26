@@ -45,9 +45,9 @@ The first message costs more because it carries a new key for every device. This
 5. **The web app is a sizeable download.** The libraries alone are about 2.1 MB compressed. They worked under strict page rules, with one exception that lets the page run the encryption module (`wasm-unsafe-eval`).
 6. **Linking a browser needs the right order.** It must fetch the account's public keys before importing the private ones.
 
-## Proposed design changes
+## Design changes
 
-These have not been applied to the approved documents.
+The owner accepted these on 2026-12-26 (D-24), and the architecture has been updated.
 
 | ID | Affects | Change |
 |---|---|---|
@@ -68,4 +68,4 @@ The lock in CR-15 has not been tested. The policy module does not exist yet.
 
 ## Next step
 
-Decide on CR-15 to CR-17, then continue with PT-02 (QR linking and full history). The Android parts of PT-01 to PT-04 need a computer with Android Studio.
+Continue with PT-02 (QR linking and full history). The Android parts of PT-01 to PT-04 need a computer with Android Studio.

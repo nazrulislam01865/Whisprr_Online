@@ -56,6 +56,18 @@ Each message goes to several devices. Assuming an average of 5 recipients with 1
 
 These averages are assumptions. Delivered signals add further traffic, which **prototype PT-06** must measure.
 
+### Server limits
+
+Synapse's normal limits are too low for chat (CR-17). These starting values were used in [PT-01](../06-prototypes/pt-01-encrypted-chat.md). Confirm them in PT-06.
+
+| Action | Normal limit | Starting value |
+|---|---|---|
+| Messages per person | 10 at once, then one every 5 seconds | 100 at once, then 5 a second |
+| Invitations per person and per chat | 10 at once, then one every 3 seconds | 300 at once, then 50 a second |
+
+- The invitation value was chosen for testing and is too generous for live use. The Whisprr service must apply its own limits on new contacts and invitations.
+- Large groups are filled in batches, because each arrival makes every connected app check the new member's devices. PT-06 sets the batch size.
+
 ### Growing
 
 | Step | When | Change |
@@ -111,7 +123,7 @@ Logs are structured, kept for 30 days except network addresses (7 days), and che
 | Unit | Rules, limits and data handling |
 | Contract | App code matches the service API |
 | End to end | US-01 to US-22 main journeys on Android and web together |
-| Encryption | Every device combination, members joining and leaving, lost keys and old app versions |
+| Encryption | Every device combination, members joining and leaving, lost keys and old app versions. Every release checks that an unsigned device gets no keys and that newcomers cannot read earlier messages |
 | Load | 208 deliveries a second, 256-member groups, large histories |
 | Accessibility | Automated checks, TalkBack and keyboard-only use |
 | Recovery | Server failure, restores and poor networks |

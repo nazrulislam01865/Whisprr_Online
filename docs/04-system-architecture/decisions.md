@@ -13,16 +13,19 @@
 | ADR-07 | Send delivered signals as encrypted device messages | Meets FR-MSG-04 without changing the server | Dropping the delivered state |
 | ADR-08 | Encrypt the emoji but leave the link to the message visible | Protects the emoji without waking phones needlessly | Hiding the whole reaction, or standard readable reactions |
 | ADR-09 | Generate the recovery key | Cannot be guessed; needs no special hardware | A password chosen by the user |
-| ADR-10 | Send only to devices signed by their owner | Blocks the easiest hidden-device attack | Trusting the server's device list |
+| ADR-10 | Send only to devices signed by their owner, and hide messages from unsigned ones | Blocks the easiest hidden-device attack. The libraries do not do this by default (PT-01) | Library defaults, or trusting the server's device list |
 | ADR-11 | Three servers with simple container scripts | Enough for the expected load, and cheaper to run | Kubernetes |
 | ADR-12 | Native Kotlin app and React web app | Best use of the official Matrix libraries | One shared codebase |
 | ADR-13 | Put Matrix behind one connector in each app | Limits the effect of library changes | Using it throughout the code |
 | ADR-14 | Replace two authentication service pages so that login needs no tap | Removes the extra tap and prevents a leftover session opening the wrong account (PT-04) | Standard page, or a hosted sign-in page |
 | ADR-15 | Tie each login ticket to the app's own request | A stolen ticket is useless | A ticket anyone could use |
+| ADR-16 | Set chat history to `joined` in every chat, and lock the history and encryption settings | With Matrix's usual setting, apps give newcomers the keys to earlier messages (PT-01) | Matrix's usual `shared` setting |
 
 ### Hooks used in Synapse
 
 The policy module uses hooks that Synapse documents without an "experimental" warning: `user_may_invite`, `user_may_join_room`, `user_may_create_room` and `check_event_for_spam`. It avoids `check_event_allowed` and `user_may_send_state_event`, which are marked experimental (S-38).
+
+The lock in ADR-16 needs two hooks: `user_may_create_room` refuses a new chat with the wrong settings, and `check_event_for_spam` refuses later changes. Synapse's code passes both kinds of request through these hooks, but the lock has not been tested yet.
 
 ### Known limits in Synapse
 
@@ -34,7 +37,7 @@ The policy module uses hooks that Synapse documents without an "experimental" wa
 
 ## Requirement changes
 
-The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17) and CR-12 to CR-14 on 2026-12-26 (D-21). The documents have been updated.
+The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17) CR-12 to CR-14 on 2026-12-26 (D-21), and CR-15 to CR-17 on the same day (D-24). The documents have been updated.
 
 | ID | Affects | Change |
 |---|---|---|
@@ -44,6 +47,9 @@ The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17) and CR-12 to CR-14 on 202
 | CR-12 | ADR-02, sign-up flow | Use two custom login pages, retested with every authentication service update |
 | CR-13 | Sign-up flow | Tie tickets to the app's request, and add a "login complete" step |
 | CR-14 | Security | Block unknown apps from registering with the authentication service |
+| CR-15 | FR-GRP-09 | Every chat is created with history set to `joined`. The policy module refuses chats created without these settings, and later changes to the history or encryption settings |
+| CR-16 | ADR-10 | Both apps send only to signed devices and hide messages from unsigned ones, with an automated test in every release |
+| CR-17 | Operations | Raise the message and invitation limits to suit chat, and add people to large groups in batches |
 
 ## Risks added
 
@@ -67,4 +73,4 @@ The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17) and CR-12 to CR-14 on 202
 | Q-28 | Answered (D-18) | What if someone forgets their registration PIN? | Allow registration after 7 days without use of the PIN |
 | Q-29 | High | Which internet domain will the product use? | Choose before the first real account, as it is hard to change |
 
-Two technical points remain to be checked in the prototypes: which push gateway to use, including its licence and Web Push support, and the login step on a real Android phone.
+Three technical points remain to be checked in the prototypes: which push gateway to use, including its licence and Web Push support, the login step on a real Android phone, and the lock on chat history and encryption settings (ADR-16).
