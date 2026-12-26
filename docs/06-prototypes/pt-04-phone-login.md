@@ -40,7 +40,7 @@ All 14 scenarios were run twice from empty databases, with the same results. The
 
 ## Design changes
 
-The owner accepted these on 2026-12-26 (D-21), and the architecture has been updated. Blocking unknown apps (CR-14) was not tested here; PT-01 tests it.
+The owner accepted these on 2026-12-26 (D-21), and the architecture has been updated. Blocking unknown apps (CR-14) was not tested here. [PT-01](pt-01-encrypted-chat.md) later confirmed it.
 
 | ID | Affects | Change |
 |---|---|---|

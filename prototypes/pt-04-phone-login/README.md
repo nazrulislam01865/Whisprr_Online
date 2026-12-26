@@ -12,7 +12,7 @@ You need Docker with Compose, Node.js 22.18 or newer, and Playwright with Chromi
 ./run.sh
 ```
 
-This starts from empty databases, runs every scenario and shuts down. Ports 8008, 8080, 8081, 9000 and 55432 must be free. To leave the servers running:
+This starts from empty databases, runs every scenario and shuts down. Ports 8008, 8080 to 8082, 9000 and 55432 must be free. To leave the servers running:
 
 ```bash
 KEEP=1 ./run.sh
@@ -24,7 +24,5 @@ Scenario 2a is expected to fail: it records that the standard page needs a tap.
 
 | Path | Purpose |
 |---|---|
-| `configure.mjs` | Creates new secrets and server settings for each run, in `.run/` (not committed) |
-| `config/templates/` | Two replacement pages for the login server |
-| `identity/server.ts` | Stand-in for the Whisprr service: codes, tickets, sessions |
-| `tests/` | Stand-in for the Android app, and the scenarios |
+| `tests/run.ts` | The scenarios |
+| `../shared/` | Servers, settings, replacement login pages, stand-in Whisprr service and login helper. Also used by PT-01 |

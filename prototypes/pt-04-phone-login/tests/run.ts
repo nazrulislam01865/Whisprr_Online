@@ -1,23 +1,7 @@
-import { execSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
-import { chromium, cfg, MAS, ID, HS, http, pkce, sms, verify, authorizeUrl, hop, exchange, refresh, whoami, complete, login } from './client.ts';
+import { chromium, cfg, MAS, ID, HS, http, pkce, sms, verify, authorizeUrl, hop, exchange, refresh, whoami, complete, login } from '../../shared/client.ts';
+import { sh, wait, scenario, refusedAfter, ready, finish } from '../../shared/harness.ts';
 
-const results: any[] = [];
 const phones = Array.from({ length: 12 }, (_, i) => `+88017000045${String(i).padStart(2, '0')}`);
-const sh = (c: string, env = {}) => execSync(c, { encoding: 'utf8', env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1e8 });
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-async function up(url: string) { for (let i = 0; i < 90; i++) { try { if ((await fetch(url)).ok) return; } catch {} await wait(1000); } throw new Error('not ready: ' + url); }
-async function scenario(id: string, name: string, fn: () => Promise<Record<string, [boolean, unknown?]>>) {
-  let checks: Record<string, [boolean, unknown?]>;
-  try { checks = await fn(); } catch (e: any) { checks = { 'ran without error': [false, String(e.stack ?? e).slice(0, 400)] }; }
-  const pass = Object.values(checks).every(([ok]) => ok);
-  results.push({ id, name, pass, checks });
-  console.log(`${pass ? 'PASS' : 'FAIL'} ${id} ${name}`);
-  for (const [k, [ok, v]] of Object.entries(checks)) console.log(`   ${ok ? 'ok ' : 'NO '} ${k}${v === undefined ? '' : ' -> ' + JSON.stringify(v)}`);
-}
-// Waits until a session is refused. Synapse may briefly keep accepting one that has ended.
-async function refusedAfter(token: string, limit = 150_000) { const t = Date.now(); while (Date.now() - t < limit) { if ((await whoami(token)).status === 401) return Date.now() - t; await wait(50); } return null; }
-const ready = () => Promise.all([up(HS + '/health'), up(MAS + '/.well-known/openid-configuration'), up(ID + '/.well-known/openid-configuration')]);
 const browser = await chromium.launch();
 const fresh = () => browser.newContext();
 await ready();
@@ -117,7 +101,7 @@ await scenario('7', 'Going around phone login', async () => {
   const adminPub = await http('GET', MAS + '/api/admin/v1/users'), adminUser = await http('GET', 'http://localhost:8081/api/admin/v1/users', undefined, first.access);
   return { 'password login': [pw.status >= 400, pw.json?.errcode ?? pw.status], 'password login at Synapse': [pwHs.status >= 400, pwHs.json?.errcode ?? pwHs.status], 'Matrix registration': [reg.status >= 400, reg.json?.errcode ?? reg.status], 'guest account': [guest.status >= 400, guest.json?.errcode ?? guest.status],
     'password registration page': [page.status === 303, [page.status, page.headers.get('location')]], 'registration page has no form': [form === 0, regPage],
-    'unknown app may register itself (information)': [true, dcr.status], 'unknown app cannot use a ticket': [/ticket_other_client/.test(dcrLogin) || dcr.status !== 201, dcrLogin], 'admin interface not public': [adminPub.status === 404, adminPub.status], 'user token refused by admin interface': [adminUser.status >= 400 && adminUser.status <= 403, [adminUser.status, adminUser.json?.errors?.[0]?.title]] };
+    'unknown app cannot register itself': [dcr.status === 403, dcr.status], 'unknown app cannot use a ticket': [/ticket_other_client/.test(dcrLogin) || dcr.status !== 201, dcrLogin], 'admin interface not public': [adminPub.status === 404, adminPub.status], 'user token refused by admin interface': [adminUser.status >= 400 && adminUser.status <= 403, [adminUser.status, adminUser.json?.errors?.[0]?.title]] };
 });
 await scenario('9', 'Identity service down', async () => {
   const s = await login(await fresh(), phones[1], 'DOWN1');
@@ -136,6 +120,4 @@ await scenario('8', 'Phone numbers in Matrix databases and logs', async () => {
   return { 'search works (account ID is found)': [synapse.includes(account) && mas.includes(account)], 'Synapse database': [hits(synapse) === 0, { bytes: synapse.length }], 'login database': [hits(mas) === 0, { bytes: mas.length }], 'all logs': [hits(logs) === 0, { bytes: logs.length }] };
 });
 await browser.close();
-writeFileSync('.run/output/results.json', JSON.stringify(results, null, 2));
-const bad = results.filter((r) => !r.pass).map((r) => r.id);
-console.log(`\n${results.length - bad.length} of ${results.length} passed${bad.length ? '; failed: ' + bad.join(', ') : ''}`);
+finish('pt-04');

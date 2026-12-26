@@ -1,5 +1,5 @@
 {
-  "name": "pt-04-phone-login",
+  "name": "whisprr-prototype-shared",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.18" },

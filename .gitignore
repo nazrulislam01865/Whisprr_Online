@@ -3,3 +3,5 @@ prototypes/**/.run/
 node_modules/
 .env
 .env.*
+prototypes/**/dist/
+prototypes/**/target/

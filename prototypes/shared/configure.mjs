@@ -22,13 +22,18 @@ write('homeserver.yaml', {
   database: { name: 'psycopg2', args: { user: 'postgres', password: pg, dbname: 'synapse', host: '127.0.0.1', port: 55432 } },
   log_config: '/run-config/log.yaml', signing_key_path: '/run-config/signing.key', media_store_path: '/tmp/media',
   macaroon_secret_key: s(), form_secret: s(), report_stats: false, trusted_key_servers: [],
-  federation_domain_whitelist: [], enable_registration: false, presence: { enabled: false }, user_directory: { enabled: false },
+  federation_domain_whitelist: [], enable_registration: false,
+  // The normal limit of 10 quick messages, then one every 5 seconds, is too low for chat.
+  rc_message: { per_second: 5, burst_count: 100 },
+  // Synapse normally allows about 10 invitations at once, then one every 3 seconds. A 256-member group needs more.
+  rc_invites: { per_room: { per_second: 50, burst_count: 300 }, per_issuer: { per_second: 50, burst_count: 300 } },
+  rc_joins: { local: { per_second: 50, burst_count: 300 } }, rc_joins_per_room: { per_second: 50, burst_count: 300 }, presence: { enabled: false }, user_directory: { enabled: false },
   matrix_authentication_service: { enabled: true, endpoint: 'http://localhost:8080/', secret: shared },
 });
 const key = pem().export({ type: 'pkcs8', format: 'pem' });
 const mas = (templates) => ({
   http: { public_base: 'http://localhost:8080/', listeners: [
-    { name: 'web', binds: [{ address: '127.0.0.1:8080' }],
+    { name: 'web', binds: [{ address: '127.0.0.1:8082' }],
       resources: [{ name: 'discovery' }, { name: 'human' }, { name: 'oauth' }, { name: 'compat' }, { name: 'graphql' }, { name: 'assets', path: '/mas/share/assets/' }] },
     { name: 'internal', binds: [{ address: '127.0.0.1:8081' }], resources: [{ name: 'adminapi' }, { name: 'oauth' }, { name: 'health' }] }] },
   database: { uri: `postgresql://postgres:${pg}@127.0.0.1:55432/mas` },
@@ -36,6 +41,7 @@ const mas = (templates) => ({
   templates: { path: templates, assets_manifest: '/mas/share/manifest.json', translations_path: '/mas/share/translations/' },
   secrets: { encryption: s0, keys: [{ kid: 'test', key }] },
   passwords: { enabled: false },
+  experimental: { access_token_ttl: 3600 }, // long enough for the group test
   account: { email_change_allowed: false, displayname_change_allowed: false, password_registration_enabled: false,
     password_change_allowed: false, password_recovery_enabled: false, account_deactivation_allowed: false },
   policy: { wasm_module: '/mas/share/policy.wasm', data: { admin_clients: [ids.admin] } },

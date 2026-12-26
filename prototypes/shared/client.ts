@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
+process.chdir(import.meta.dirname); // settings and results live in shared/.run
 const require = createRequire(execSync('npm root -g').toString().trim() + '/');
 export const { chromium } = require('playwright');
 export const cfg = JSON.parse(readFileSync('.run/config/identity.json', 'utf8'));

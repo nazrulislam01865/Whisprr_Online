@@ -18,6 +18,7 @@ Whisprr Online is a private chat application for Android and the web. This folde
 
 | Prototype | Result |
 |---|---|
+| [PT-01 Encrypted chat](06-prototypes/pt-01-encrypted-chat.md) | Library part passed, confirmation runs in progress; Android part not yet tested |
 | [PT-04 Phone login](06-prototypes/pt-04-phone-login.md) | Server part passed; Android part not yet tested |
 
 ## Decision log
@@ -46,6 +47,7 @@ Whisprr Online is a private chat application for Android and the web. This folde
 | D-20 | 2026-12-25 | The server part of prototype PT-04 may start before checkpoint GT-1, using throwaway code and invented data only. | Owner |
 | D-21 | 2026-12-26 | The design changes from the phone login prototype, CR-12 to CR-14, are accepted. | Owner |
 | D-22 | 2026-12-26 | Linked browsers stay signed in when the phone changes. The new phone shows the list, with one button to remove them all. | Owner |
+| D-23 | 2026-12-26 | The server, web and library part of prototype PT-01 may start before checkpoint GT-1, on the same terms as D-20. | Owner |
 
 ## Working rules
 
