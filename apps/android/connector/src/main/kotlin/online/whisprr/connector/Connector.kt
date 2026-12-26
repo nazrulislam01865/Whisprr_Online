@@ -82,9 +82,9 @@ class Connector(private val servers: Servers, private val folder: File) {
     suspend fun open(): Account? {
         val saved = vault.read(SESSION)?.let { Json.parseToJsonElement(String(it)) as JsonObject } ?: return null
         // The way to sync was found when signing in. Asking again would keep the app closed while there is no connection.
-        val version = SlidingSyncVersion.valueOf(saved.text("syncVersion")!!)
-        val client = build(if (version == SlidingSyncVersion.NATIVE) SlidingSyncVersionBuilder.NATIVE else SlidingSyncVersionBuilder.NONE)
-        client.restoreSession(Session(saved.text("accessToken")!!, saved.text("refreshToken"), saved.text("userId")!!, saved.text("deviceId")!!, saved.text("server")!!, saved.text("oauth"), version))
+        val version = saved.text("syncVersion")!!
+        val client = build(SlidingSyncVersionBuilder.valueOf(version))
+        client.restoreSession(Session(saved.text("accessToken")!!, saved.text("refreshToken"), saved.text("userId")!!, saved.text("deviceId")!!, saved.text("server")!!, saved.text("oauth"), SlidingSyncVersion.valueOf(version)))
         return account(client)
     }
 
