@@ -2,6 +2,7 @@ import { createServer, type Server } from 'node:http';
 import Fastify, { type FastifyRequest } from 'fastify';
 import { APPROVAL_COOKIE, approveBrowser, confirmApproval, finishApproval, listBrowsers, openApproval, removeBrowsers } from './browsers.ts';
 import { requirePhone, type Context } from './context.ts';
+import { checkUsername, editProfile, MAX_PHOTO_BYTES, ownPhoto, ownProfile, removePhoto, setPhoto } from './directory.ts';
 import { Refused } from './errors.ts';
 import { identityProvider } from './provider.ts';
 import { forgetOldBackups, oldBackups, startFresh } from './recovery.ts';
@@ -29,6 +30,7 @@ export function buildServer(ctx: Context) {
       });
     }),
   });
+  app.addContentTypeParser('image/jpeg', { parseAs: 'buffer' }, (_, photo, done) => done(null, photo));
   app.addHook('onSend', async (_, reply) => { reply.header('cache-control', 'no-store').header('referrer-policy', 'no-referrer').header('x-content-type-options', 'nosniff'); });
   app.setErrorHandler((e, req, reply) => { const a = answer(e, req.id); return reply.code(a.status).send(a.body); });
   app.setNotFoundHandler((req, reply) => reply.code(404).send({ error: { code: 'not_found', message: 'Not found.', requestId: req.id } }));
@@ -43,6 +45,13 @@ export function buildServer(ctx: Context) {
   app.post('/v1/registration/code', (req) => requestCode(ctx, body(req), req.ip));
   app.post('/v1/registration/verify', (req) => verifyCode(ctx, body(req)));
   app.post('/v1/registration/complete', (req) => completeLogin(ctx, req.headers.authorization ?? ''));
+
+  app.get('/v1/profile', async (req) => ownProfile(ctx, await phone(req)));
+  app.patch('/v1/profile', async (req) => editProfile(ctx, await phone(req), body(req)));
+  app.get('/v1/profile/photo', async (req, reply) => reply.type('image/jpeg').send(await ownPhoto(ctx, await phone(req))));
+  app.put('/v1/profile/photo', { bodyLimit: MAX_PHOTO_BYTES }, async (req) => setPhoto(ctx, await phone(req), req.body));
+  app.delete('/v1/profile/photo', async (req) => removePhoto(ctx, await phone(req)));
+  app.get<{ Params: { name: string } }>('/v1/usernames/:name', async (req) => checkUsername(ctx, await phone(req), req.params.name));
 
   app.post('/v1/devices/approvals', async (req) => approveBrowser(ctx, await phone(req), body(req)));
   app.post('/v1/devices/approvals/complete', async (req) => finishApproval(ctx, await phone(req)));
