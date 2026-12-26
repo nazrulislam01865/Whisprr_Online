@@ -1,0 +1,35 @@
+# A complete local system. Only the gateway is reachable, and only from this computer.
+name: whisprr-dev
+services:
+  postgres:
+    image: postgres:17-alpine
+    command: ["postgres", "-c", "log_statement=none"]
+    environment: { POSTGRES_PASSWORD_FILE: /config/postgres_password }
+    volumes: ["./.run/config:/config:ro", "./.run/config/databases.sql:/docker-entrypoint-initdb.d/databases.sql:ro", "database:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1"], interval: 1s, retries: 90 }
+  synapse:
+    image: matrixdotorg/synapse:v1.167.1
+    depends_on: { postgres: { condition: service_healthy } }
+    environment: { UID: "0", GID: "0", SYNAPSE_CONFIG_PATH: /config/homeserver.yaml }
+    volumes: ["./.run/config:/config:ro", "media:/data"]
+  login:
+    image: matrixdotorg/synapse:v1.167.1 # only as a base that has certificates; the program itself is in .run/login
+    depends_on: { postgres: { condition: service_healthy } }
+    working_dir: /mas
+    entrypoint: ["/mas/mas-cli", "server", "--config", "/config/login.yaml"]
+    healthcheck: { disable: true }
+    environment: { RUST_LOG: "warn", NO_COLOR: "1" }
+    volumes: ["./.run/config:/config:ro", "./.run/login:/mas:ro", "./.run/templates:/templates:ro"]
+  whisprr:
+    image: node:22-alpine
+    depends_on: { postgres: { condition: service_healthy } }
+    working_dir: /app
+    command: ["node", "src/main.ts"]
+    environment: { WHISPRR_CONFIG: /config/whisprr.json }
+    volumes: ["../whisprr:/app:ro", "./.run/config:/config:ro", "./.run/sms:/sms"]
+  gateway:
+    image: nginx:1.29-alpine
+    depends_on: [synapse, login, whisprr]
+    volumes: ["./gateway/nginx.conf:/etc/nginx/nginx.conf:ro"]
+    ports: ["127.0.0.1:8009:8009", "127.0.0.1:8080:8080", "127.0.0.1:9000:9000"]
+volumes: { database: {}, media: {} }

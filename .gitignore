@@ -5,3 +5,6 @@ node_modules/
 .env.*
 prototypes/**/dist/
 prototypes/**/target/
+
+# Local development system: secrets, downloads, simulated SMS codes
+services/**/.run/

@@ -1,0 +1,13 @@
+{
+  "name": "whisprr-service",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/main.ts",
+    "check": "tsc --noEmit",
+    "test": "node --test --test-concurrency=4 'test/*.test.ts'"
+  },
+  "dependencies": { "fastify": "5.12.10", "oidc-provider": "9.16.4", "pg": "8.23.1" },
+  "devDependencies": { "@types/node": "22.20.0", "@types/pg": "8.23.1", "typescript": "7.1.2" }
+}

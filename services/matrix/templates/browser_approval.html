@@ -1,0 +1,9 @@
+{# Added to the standard approval page. Approves by itself only if the Whisprr service says that the phone has just
+   confirmed this exact code. Otherwise the standard page stays, with its warning. #}
+<script>
+fetch("@@SERVICE@@/link/confirmed?code={{ grant.user_code }}", { credentials: "include" }).then((r) => {
+  if (!r.ok) return;
+  document.getElementById("confirm_device").checked = true;
+  document.querySelector('button[value="consent"]').click();
+});
+</script>
