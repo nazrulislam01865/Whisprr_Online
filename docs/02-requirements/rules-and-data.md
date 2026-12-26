@@ -10,7 +10,7 @@ Rules that apply across features. Values marked **assumed** are proposals listed
 | BR-02 | An SMS code lasts 5 minutes and can be entered wrongly 5 times. It can be resent after 60 seconds, up to 5 times an hour (assumed). |
 | BR-03 | A username has 3 to 30 characters: lowercase letters, numbers and underscores, starting with a letter. It is unique regardless of case (assumed). |
 | BR-04 | A username can be changed once every 14 days. The old name is held for 30 days before anyone else can take it (assumed). |
-| BR-05 | A display name has 1 to 50 characters and need not be unique (assumed). |
+| BR-05 | A display name has 1 to 50 characters and need not be unique. A bio has up to 160 characters (both assumed). |
 | BR-06 | Up to 4 browsers can be linked at once. A browser unused for 30 days is unlinked (assumed). |
 
 ## Contacts and visibility

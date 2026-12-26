@@ -35,6 +35,7 @@ After that, consider limiting web history to a recent period (R-01). This would 
 | Q-33 | How many hours a week can the owner give? | After the phone tests | A new time estimate |
 | Q-27 | Choose a Bangladeshi lawyer (postponed, D-32) | GT-2b | Legal answers, so any real user |
 | Q-34 | Should the public repository become private? | Now | Nothing, but code already read by others cannot be taken back |
+| Q-35 | May one-to-one chats let a new person read the first message after accepting it ([CR-28](../04-system-architecture/decisions.md#requirement-changes))? | Before one-to-one chat is built | First messages to new people are never readable |
 | Q-14 | Choose a designer, and find editable design files | Stage 0 | Stage 2 screens |
 | Q-29 | Choose the internet domain | Stage 0 | Public accounts and the first real user |
 | Q-18 | Name the legal operator and confirm where data is held | GT-2b | Any real user |

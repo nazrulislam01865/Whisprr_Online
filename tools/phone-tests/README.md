@@ -27,7 +27,7 @@ From this folder, with the path of the app file:
 ./run.sh ~/Downloads/whisprr-phone-tests.apk
 ```
 
-Run the parts on the phone in order. Each says what to do. The last needs an hour in which the phone is not touched. Leave the cable connected and the window open.
+The app opens on the phone tests. Run the parts in order. To try the app itself, tap **Leave the phone tests** at the bottom, and get the simulated SMS code with `../../services/matrix/dev.sh code`. Each says what to do. The last needs an hour in which the phone is not touched. Leave the cable connected and the window open.
 
 Results appear on the phone and in `.run/report.txt`. They contain no keys or real messages.
 

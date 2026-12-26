@@ -2,7 +2,7 @@
 
 | Folder | Contents |
 |---|---|
-| `whisprr/` | The Whisprr service: phone sign-in, linked browsers and recovery. TypeScript on Node.js, with PostgreSQL |
+| `whisprr/` | The Whisprr service: phone sign-in, profiles and usernames, linked browsers and recovery. TypeScript on Node.js, with PostgreSQL |
 | `matrix/` | Settings for the message server, login server and gateway, the custom login pages, and the local system |
 | `e2e/` | Sign-in tests with a real browser against the local system |
 
@@ -42,5 +42,6 @@ cd services/e2e && NODE_PATH=$(npm root -g) npm test
 
 ## Not ready for real users
 
+- Profile photos are small and kept in the database. They move to object storage together with attachments (EP-11).
 - SMS is simulated, and connections are not encrypted.
 - The settings in `matrix/` are for local use. A hosted server needs its own.

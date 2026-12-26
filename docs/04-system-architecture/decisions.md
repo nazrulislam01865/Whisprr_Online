@@ -64,6 +64,14 @@ The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-1
 | CR-26 | FR-BAK-05, US-02 | Ask for the recovery key straight after the SMS code, warn about messages that may stay locked, and suggest linking a browser. The stand-by device was tested first, then added by CR-27 |
 | CR-27 | FR-BAK-05, US-02, operations | Add the stand-by device for people who turn recovery on, using our own steps and behind a switch. Test it in every release, and report the server fault to Synapse's developers |
 
+**Proposed, not accepted yet (Q-35):**
+
+| ID | Affects | Change |
+|---|---|---|
+| CR-28 | CR-15, ADR-16, FR-PRV-06, [contact someone new](key-flows.md#contact-someone-new) | In one-to-one chats only, set history to `invited`, so that a new person can read the first message after accepting. Groups stay on `joined`. The policy module refuses to add a third person to a one-to-one chat |
+
+With `joined`, a message sent before the other person accepts can never be read by them. This was tested on 2026-12-26 with two contacts on the local system: unreadable in 2 of 2 runs with `joined`, readable after accepting in 2 of 2 runs with `invited`, and never visible before accepting.
+
 ## Risks added
 
 | ID | Likelihood | Impact | Risk | Proposed response |

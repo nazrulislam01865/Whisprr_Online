@@ -81,8 +81,10 @@ class Connector(private val servers: Servers, private val folder: File) {
     /** Opens the account that is signed in on this phone, also without a connection. */
     suspend fun open(): Account? {
         val saved = vault.read(SESSION)?.let { Json.parseToJsonElement(String(it)) as JsonObject } ?: return null
-        val client = build()
-        client.restoreSession(Session(saved.text("accessToken")!!, saved.text("refreshToken"), saved.text("userId")!!, saved.text("deviceId")!!, saved.text("server")!!, saved.text("oauth"), SlidingSyncVersion.valueOf(saved.text("syncVersion")!!)))
+        // The way to sync was found when signing in. Asking again would keep the app closed while there is no connection.
+        val version = SlidingSyncVersion.valueOf(saved.text("syncVersion")!!)
+        val client = build(if (version == SlidingSyncVersion.NATIVE) SlidingSyncVersionBuilder.NATIVE else SlidingSyncVersionBuilder.NONE)
+        client.restoreSession(Session(saved.text("accessToken")!!, saved.text("refreshToken"), saved.text("userId")!!, saved.text("deviceId")!!, saved.text("server")!!, saved.text("oauth"), version))
         return account(client)
     }
 
@@ -91,13 +93,13 @@ class Connector(private val servers: Servers, private val folder: File) {
 
     private fun account(client: Client) = Account(client, service, Http(servers.messages), vault, folder, CoroutineScope(SupervisorJob()), ::forget)
 
-    private suspend fun build(): Client {
+    private suspend fun build(version: SlidingSyncVersionBuilder = SlidingSyncVersionBuilder.DISCOVER): Client {
         val key = vault.read(STORE_KEY) ?: randomBytes(32).also { vault.write(STORE_KEY, it) }
         val data = File(folder, "data").apply { mkdirs() }.path
         val cache = File(folder, "cache").apply { mkdirs() }.path
         return ClientBuilder()
             .homeserverUrl(servers.messages)
-            .slidingSyncVersionBuilder(SlidingSyncVersionBuilder.DISCOVER)
+            .slidingSyncVersionBuilder(version)
             .crossProcessLockConfig(CrossProcessLockConfig.SingleProcess)
             .sqliteStore(SqliteStoreBuilder(data, cache).key(key))
             .setSessionDelegate(object : ClientSessionDelegate {
