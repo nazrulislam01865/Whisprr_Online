@@ -19,7 +19,7 @@ Requirements for the first release. Each describes behaviour that can be tested,
 | FR-ACC-07 | A user can log out of the phone, after a warning about messages that are not backed up. | Must | F-07, G-09 |
 | FR-ACC-08 | A user can delete their account from the app, after confirming what will be removed. | Must | F-07, G-09 |
 | FR-ACC-09 | A person can request account deletion on the web without the app. | Must | F-07 |
-| FR-ACC-10 | A returning user on a new phone signs in by SMS code and keeps the same account. The previous phone is signed out. | Must | F-01 |
+| FR-ACC-10 | A returning user on a new phone signs in by SMS code and keeps the same account. The previous phone is signed out. Linked browsers stay signed in, and the new phone shows them with one button to remove them all. | Must | F-01 |
 | FR-ACC-11 | A user can change their phone number and keep their account and chats. | Should | G-09 |
 | FR-ACC-12 | A user can set a PIN that is required, along with the SMS code, to register their number on a new phone. | Should | F-02 |
 | FR-ACC-13 | Phone numbers are handled in international format, so countries can be added without changing existing accounts. | Must | F-06, D-12 |

@@ -38,9 +38,9 @@ All 14 scenarios were run twice from empty databases, with the same results. The
 5. **Ending a session can be slightly delayed.** Synapse remembers valid sessions briefly. In the tests, an ended session was refused within about a tenth of a second, but this could take longer on a busy server.
 6. **The old phone is signed out just before the new login finishes.** If the new login then fails, the user must request another code.
 
-## Proposed design changes
+## Design changes
 
-These have not been applied to the approved documents.
+The owner accepted these on 2026-12-26 (D-21), and the architecture has been updated. Blocking unknown apps (CR-14) was not tested here; PT-01 tests it.
 
 | ID | Affects | Change |
 |---|---|---|
@@ -58,9 +58,9 @@ These have not been applied to the approved documents.
 
 ## Questions
 
-| ID | Priority | Question | Recommendation |
+| ID | Priority or outcome | Question | Recommendation |
 |---|---|---|---|
-| Q-31 | Medium | Should linked browsers stay signed in when the phone changes? | Yes, so that a browser can help recover messages. Show the list on the new phone, with one button to remove them all |
+| Q-31 | Answered: yes (D-22) | Should linked browsers stay signed in when the phone changes? | Yes, so that a browser can help recover messages. Show the list on the new phone, with one button to remove them all |
 | Q-32 | Medium | Do the custom pages have to be published under the login server's AGPL licence? | Assume yes and publish them. Ask the lawyer together with Q-30 |
 
 **About Q-31:** mobile numbers are sometimes given to new customers. A previous owner's browser would then stay signed in to the account until removed, so the prompt on the new phone matters.

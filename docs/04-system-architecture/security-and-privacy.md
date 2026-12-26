@@ -17,8 +17,11 @@
 | A dishonest or compromised server adds a hidden device | Each user's devices are signed by their own identity; apps send only to signed devices; security code comparison | Users who ignore a security notice are at risk |
 | Compromised web server sends harmful code | Strict content security policy, controlled releases, file integrity checks, alerts on unexpected changes | Cannot be fully prevented for a web app (R-06) |
 | Phone number is taken over | Optional PIN, notice to the old phone, security notices to contacts | Without a PIN, the attacker gains the account but not old messages |
+| Leftover browser login opens the wrong account, or is used by another app | Custom login pages accept only a login made in the same request; browser session closed after login | Depends on the custom pages, so they are tested with every update |
+| Login ticket is stolen | Works once, for one minute, and only with the requesting app's secret | Malware controlling the phone |
 | Phone is stolen while unlocked | Screen lock before linking a browser or showing security settings; remote sign-out by registering on a new phone | Visible messages can be read |
 | Malicious QR code | Clear confirmation screen, short expiry, notice of every new link | A user can still be tricked into approving |
+| Unknown app imitates Whisprr Online | Only Whisprr Online's own apps may register with the authentication service | Fake apps can still ask people for their codes |
 | Recovery key is stolen | Key alone is not enough; the account is needed too | Both together open the full history |
 | Bulk checking of phone numbers or usernames | Limits by account and network, exact matching only, no lists of similar names | Slow, small-scale checking (R-13) |
 | SMS fraud | Limits by number, network and country; daily spending cap | Some cost before limits apply |

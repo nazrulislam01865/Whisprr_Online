@@ -82,7 +82,7 @@ JSON over HTTPS, versioned under `/v1`, and described in an OpenAPI file from wh
 
 | Group | Main operations |
 |---|---|
-| `/v1/registration` | Request a code, verify it, get a login ticket |
+| `/v1/registration` | Request a code, verify it, get a login ticket, report that login is complete |
 | `/v1/account` | View, change number, set PIN, delete |
 | `/v1/web-deletion` | Delete an account without the app |
 | `/v1/profile`, `/v1/usernames` | Edit own profile, check a name, find an exact username |
@@ -90,7 +90,7 @@ JSON over HTTPS, versioned under `/v1`, and described in an OpenAPI file from wh
 | `/v1/contacts`, `/v1/contacts/match` | List, add, remove, match, erase matching data |
 | `/v1/blocks`, `/v1/privacy` | Read and change |
 | `/v1/presence` | Report activity, read last seen for allowed people |
-| `/v1/devices` | List, name and remove linked browsers |
+| `/v1/devices` | List, name and remove linked browsers, or remove all at once |
 | `/v1/media/cleanup` | Ask for the user's own deleted attachments to be removed |
 | `/v1/reports` | File a report, view its outcome |
 | `/internal/policy` | Used only by the policy module |

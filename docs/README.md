@@ -44,6 +44,8 @@ Whisprr Online is a private chat application for Android and the web. This folde
 | D-18 | 2026-12-25 | The app generates the recovery key, and a forgotten registration PIN can be bypassed after 7 days. | Owner |
 | D-19 | 2026-12-25 | Phase 5 is approved, which completes the planning blueprint. Application code needs a separate go-ahead. | Owner |
 | D-20 | 2026-12-25 | The server part of prototype PT-04 may start before checkpoint GT-1, using throwaway code and invented data only. | Owner |
+| D-21 | 2026-12-26 | The design changes from the phone login prototype, CR-12 to CR-14, are accepted. | Owner |
+| D-22 | 2026-12-26 | Linked browsers stay signed in when the phone changes. The new phone shows the list, with one button to remove them all. | Owner |
 
 ## Working rules
 

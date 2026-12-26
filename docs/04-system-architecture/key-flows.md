@@ -16,18 +16,25 @@ sequenceDiagram
   S-->>U: SMS
   U->>A: Enter code, and PIN if set
   A->>W: Verify
-  W-->>A: One-time login ticket
+  W-->>A: One-time ticket, tied to this app's request
   A->>M: Start login with the ticket
-  M->>W: Confirm identity
+  M->>W: Check ticket
+  W->>M: End the previous phone's session
   W-->>M: Permanent account ID
   M-->>A: Session tokens
-  W->>M: End the previous phone's session
-  A->>U: Set up profile, or offer recovery
+  A->>W: Login complete
+  W->>M: Close the browser session, keep one phone
+  A->>U: Set up profile, or recovery and linked browsers
 ```
 
-- The native screens in the designs are kept. The standard login step needs a brief browser hop, which should pass without user input. **Prototype PT-04** must confirm this.
-- Ending the previous phone's session uses the authentication service's admin API, also checked in PT-04.
-- A new account then sets its name, photo and username. A returning account is offered recovery.
+- The native screens in the designs are kept. The login step needs a brief browser hop. [Prototype PT-04](../06-prototypes/pt-04-phone-login.md) showed that it passes without user input on the server side. The Android side is still to be tested.
+- **Custom login pages:** two pages in the authentication service are replaced. They continue automatically only if the person has just signed in as part of the same request. Otherwise they clear the old session and need a new ticket. This stops an interrupted login from opening someone else's account.
+- **Tickets** work once, for one minute, and only with a secret (PKCE) held by the app that asked.
+- **"Login complete"** closes the browser session and settles the case of two phones signing in together.
+- If a login fails after the old phone is signed out, the user requests another code.
+- Ending sessions uses the authentication service's admin API, which PT-04 confirmed.
+- A new account gets a neutral placeholder name in Matrix, then sets its real name, photo and username in the Whisprr service.
+- A returning account is offered recovery. Linked browsers stay signed in, and the new phone lists them with one button to remove them all (D-22). This matters most when a phone number has passed to a new owner.
 
 ## Send and receive a message
 

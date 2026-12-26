@@ -102,7 +102,7 @@ Logs are structured, kept for 30 days except network addresses (7 days), and che
 3. Live releases need a person's approval and can be rolled back.
 4. Android releases go out in stages: internal testers, 5%, 25%, then everyone.
 5. Database changes are made in steps, so the previous version keeps working.
-6. Matrix components are pinned to exact versions, and updated only after the full encryption test suite passes.
+6. Matrix components are pinned to exact versions, and updated only after the full encryption and login test suites pass. The custom login pages are compared with the new standard pages at every authentication service update.
 
 ## Testing
 
