@@ -100,10 +100,11 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis_playstore;x86_64" | tail -1
-          echo no | avdmanager create avd -n phone -k "system-images;android-36;google_apis_playstore;x86_64" -d pixel_7
+          sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis;x86_64" | tail -1
+          echo no | avdmanager create avd -n phone -k "system-images;android-36;google_apis;x86_64" -d pixel_7
+          adb start-server # makes the key that the emulator will trust
           nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 >/tmp/emulator.log 2>&1 &
-          sleep 15; tail -20 /tmp/emulator.log; adb devices; adb devices | grep -q emulator
+          sleep 15; tail -20 /tmp/emulator.log; adb devices | grep emulator
       - run: npm install -g playwright@1.63.0 && playwright install --with-deps chromium-headless-shell
       - run: ./dev.sh fresh
         working-directory: services/matrix

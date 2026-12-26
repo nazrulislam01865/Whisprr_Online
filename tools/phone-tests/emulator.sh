@@ -8,8 +8,9 @@ rm -rf "$OUT"; mkdir -p "$OUT"
 [ -d node_modules/matrix-js-sdk ] || npm ci --no-audit --no-fund || exit 1
 
 NODE_PATH=$(npm root -g) BROWSER=1 node helper.ts >"$OUT/helper.log" 2>&1 & HELPER=$!
-trap 'cp .run/report.txt "$OUT/" 2>/dev/null; adb logcat -d >"$OUT/phone.log"; kill -9 $HELPER' EXIT
-timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; svc power stayon true; wm dismiss-keyguard' || { echo "The emulator did not start."; exit 1; }
+trap 'cp .run/report.txt "$OUT/" 2>/dev/null; timeout 30 adb logcat -d >"$OUT/phone.log"; kill -9 $HELPER' EXIT
+echo "Waiting for the emulator."
+timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; svc power stayon true; wm dismiss-keyguard' || { echo "The emulator did not start."; timeout 10 adb devices; tail -30 /tmp/emulator.log; exit 1; }
 echo "The emulator is ready."
 adb install -r -t "$APK/debug/app-debug.apk" && adb install -r -t "$APK/androidTest/debug/app-debug-androidTest.apk" || exit 1
 for port in 8009 8080 9000 9100; do adb reverse "tcp:$port" "tcp:$port" >/dev/null; done
