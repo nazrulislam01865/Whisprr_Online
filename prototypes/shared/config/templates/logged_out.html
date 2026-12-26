@@ -1,0 +1,9 @@
+{# Whisprr Online prototype. Shown when this browser holds a session that has already ended.
+   Clears it and carries on with the waiting login, which still needs a valid ticket. #}
+{% extends "base.html" %}
+{% block title %}Signing in{% endblock title %}
+{% block content %}
+<h1>Signing in</h1>
+<div id="ended">{{ logout.button(text=_("action.continue"), csrf_token=csrf_token, post_logout_action=post_logout_action|default({})) }}</div>
+<script>document.querySelector("#ended form").submit();</script>
+{% endblock content %}

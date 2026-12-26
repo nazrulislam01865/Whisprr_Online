@@ -1,0 +1,7 @@
+{
+  "name": "whisprr-prototype-shared",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "dependencies": { "oidc-provider": "9.16.3" }
+}

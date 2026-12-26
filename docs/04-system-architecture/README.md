@@ -17,7 +17,7 @@ This phase describes how Whisprr Online will be built on Matrix to meet the [Pha
 1. **The server never needs message content.** No feature may depend on the server reading it.
 2. **Use proven encryption unchanged.** Whisprr Online adds features around the Matrix libraries and does not alter them.
 3. **Collect the least information possible,** especially about who talks to whom.
-4. **Keep additions small.** Matrix software stays unmodified and is extended only through supported hooks.
+4. **Keep additions small.** Matrix software stays unmodified and is extended only through supported hooks and page templates.
 5. **Choose simple operations.** A small team must be able to run it.
 
 ## Documents

@@ -24,6 +24,7 @@ As a returning user, I want to keep my account on a new phone.
 **Requirements:** FR-ACC-10, FR-ACC-12, FR-BAK-05, FR-BAK-06, FR-MSG-16
 
 - Given my number is verified, then I keep my profile, contacts and groups, and my old phone is signed out.
+- Given I had linked browsers, then the new phone lists them, and I can remove them all in one step.
 - Given I set a PIN, when I verify by SMS, then I must also enter the PIN.
 - Given I turned on recovery, when I enter the correct recovery key, then my messages are restored.
 - Given I did not turn on recovery or lost the key, then I can carry on without old messages, after a clear explanation.
@@ -228,7 +229,7 @@ As a user, I want a recovery key, so that losing my phone does not mean losing m
 - Given I turn on recovery, then I must save the key and show that I have it before finishing.
 - Given recovery stops working, then I am told and shown what to do.
 - Given I replace the key, then the old one no longer works.
-- Given I turn recovery off, then the stored keys are deleted from the server.
+- Given I turn recovery off, then the recovery key no longer works, and my linked browsers still show my messages.
 
 ## Settings
 

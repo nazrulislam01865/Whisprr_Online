@@ -1,6 +1,6 @@
 # Whisprr Online documentation
 
-Whisprr Online is a private chat application for Android and the web. This folder holds its blueprint, produced in five planning phases that the owner has approved. Development has not started.
+Whisprr Online is a private chat application for Android and the web. This folder holds its blueprint, produced in five planning phases that the owner has approved. Product development has not started; prototypes have.
 
 **Next step:** complete [Stage 0](05-development-roadmap/stages-and-gates.md#stage-0-prepare) and the [owner actions](05-development-roadmap/risks-and-decisions.md#actions-for-the-owner).
 
@@ -13,6 +13,13 @@ Whisprr Online is a private chat application for Android and the web. This folde
 | 3 | [Technical research](03-technical-research/README.md) | Approved 2026-12-25 |
 | 4 | [System architecture](04-system-architecture/README.md) | Approved 2026-12-25 |
 | 5 | [Development roadmap](05-development-roadmap/README.md) | Approved 2026-12-25 |
+
+## Prototypes
+
+| Prototype | Result |
+|---|---|
+| [PT-01 Encrypted chat](06-prototypes/pt-01-encrypted-chat.md) | Library part passed; Android part not yet tested |
+| [PT-04 Phone login](06-prototypes/pt-04-phone-login.md) | Server part passed; Android part not yet tested |
 
 ## Decision log
 
@@ -37,9 +44,16 @@ Whisprr Online is a private chat application for Android and the web. This folde
 | D-17 | 2026-12-25 | Phase 4 is approved, including requirement changes CR-09 to CR-11. Hosting location stays provisional until a lawyer confirms it. | Owner |
 | D-18 | 2026-12-25 | The app generates the recovery key, and a forgotten registration PIN can be bypassed after 7 days. | Owner |
 | D-19 | 2026-12-25 | Phase 5 is approved, which completes the planning blueprint. Application code needs a separate go-ahead. | Owner |
+| D-20 | 2026-12-25 | The server part of prototype PT-04 may start before checkpoint GT-1, using throwaway code and invented data only. | Owner |
+| D-21 | 2026-12-26 | The design changes from the phone login prototype, CR-12 to CR-14, are accepted. | Owner |
+| D-22 | 2026-12-26 | Linked browsers stay signed in when the phone changes. The new phone shows the list, with one button to remove them all. | Owner |
+| D-23 | 2026-12-26 | The server, web and library part of prototype PT-01 may start before checkpoint GT-1, on the same terms as D-20. | Owner |
+| D-24 | 2026-12-26 | The design changes from the encrypted chat prototype, CR-15 to CR-17, are accepted. | Owner |
+| D-25 | 2026-12-26 | An encrypted copy of each user's message keys is always kept on the server, even without a recovery key, so that linked browsers can show full history. Only the user's own devices can open it. | Owner |
+| D-26 | 2026-12-26 | The server, web and library part of prototype PT-02 may start before checkpoint GT-1, on the same terms as D-20. | Owner |
 
 ## Working rules
 
 - Planning work goes to the `planning/chat-app-discovery` branch, never directly to `main`.
-- Application source code is not changed during planning.
+- Application source code is not changed during planning. Prototype code stays in `prototypes/` and is never used in the product.
 - The design ZIP, credentials and environment files are not committed.

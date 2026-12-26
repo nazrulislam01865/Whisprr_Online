@@ -14,11 +14,15 @@
 |---|---|---|
 | Someone listens on the network | TLS, plus end-to-end encryption | They can see that the service is being used |
 | Server or database is stolen | Message content is encrypted with keys the server lacks; sensitive fields are encrypted | Membership, timing, names and settings are exposed |
-| A dishonest or compromised server adds a hidden device | Each user's devices are signed by their own identity; apps send only to signed devices; security code comparison | Users who ignore a security notice are at risk |
+| A dishonest or compromised server adds a hidden device | Each user's devices are signed by their own identity; apps send only to signed devices and hide messages from unsigned ones; security code comparison | Users who ignore a security notice are at risk |
 | Compromised web server sends harmful code | Strict content security policy, controlled releases, file integrity checks, alerts on unexpected changes | Cannot be fully prevented for a web app (R-06) |
 | Phone number is taken over | Optional PIN, notice to the old phone, security notices to contacts | Without a PIN, the attacker gains the account but not old messages |
+| Leftover browser login opens the wrong account, or is used by another app | Custom login pages accept only a login made in the same request; browser session closed after login | Depends on the custom pages, so they are tested with every update |
+| Login ticket is stolen | Works once, for one minute, and only with the requesting app's secret | Malware controlling the phone |
 | Phone is stolen while unlocked | Screen lock before linking a browser or showing security settings; remote sign-out by registering on a new phone | Visible messages can be read |
 | Malicious QR code | Clear confirmation screen, short expiry, notice of every new link | A user can still be tricked into approving |
+| Unknown app imitates Whisprr Online | Only Whisprr Online's own apps may register with the authentication service | Fake apps can still ask people for their codes |
+| Server copy of message keys is stolen | Encrypted with a key held only by the user's devices and, if recovery is on, opened by the recovery key | Its size and the number of keys are visible |
 | Recovery key is stolen | Key alone is not enough; the account is needed too | Both together open the full history |
 | Bulk checking of phone numbers or usernames | Limits by account and network, exact matching only, no lists of similar names | Slow, small-scale checking (R-13) |
 | SMS fraud | Limits by number, network and country; daily spending cap | Some cost before limits apply |
@@ -32,17 +36,18 @@
 | Device keys | Each device | Identify the device and receive messages |
 | Identity keys | User's devices; an encrypted copy on the server | Sign the user's own devices |
 | Chat keys | Devices in the chat; encrypted copies in the backup | Encrypt messages |
+| Backup key | User's devices only | Open the encrypted copies of chat keys |
 | Recovery key | The user only | Open the backup and identity copy |
 | Phone field and lookup keys | Server secret store, separate from the database | Protect stored phone numbers |
 | Service secrets | Server secret store | Connect services; changed regularly |
 
-**Chat keys** change when a member or device leaves, and after 100 messages or 7 days (proposed), whichever comes first. New members receive only the current and later keys.
+**Chat keys** change when a member or device leaves, and after 100 messages or 7 days (proposed), whichever comes first. New members receive only the current and later keys. This depends on every chat having its history set to `joined`; with Matrix's usual setting, apps also pass on earlier keys. The policy module locks this setting, even for group admins.
 
-**Unsigned devices:** apps do not send messages to a device that its owner has not signed. This closes the easiest way for a server to add a secret listener.
+**Unsigned devices:** apps do not send messages to a device that its owner has not signed. They also hide messages that come from one. This closes the easiest way for a server to add a secret listener. Both apps must turn this on, because it is not the libraries' default.
 
 ## Web protections
 
-- A content security policy allows scripts only from Whisprr Online's own domain, with no inline scripts.
+- A content security policy allows scripts only from Whisprr Online's own domain, with no inline scripts. One exception, `wasm-unsafe-eval`, lets the page run the encryption module.
 - Third-party scripts, including analytics, are not loaded in the chat app.
 - The web app, staff console and user attachments use separate domains.
 - Attachments are decrypted locally and never run as web pages.

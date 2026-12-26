@@ -16,18 +16,25 @@ sequenceDiagram
   S-->>U: SMS
   U->>A: Enter code, and PIN if set
   A->>W: Verify
-  W-->>A: One-time login ticket
+  W-->>A: One-time ticket, tied to this app's request
   A->>M: Start login with the ticket
-  M->>W: Confirm identity
+  M->>W: Check ticket
+  W->>M: End the previous phone's session
   W-->>M: Permanent account ID
   M-->>A: Session tokens
-  W->>M: End the previous phone's session
-  A->>U: Set up profile, or offer recovery
+  A->>W: Login complete
+  W->>M: Close the browser session, keep one phone
+  A->>U: Set up profile, or recovery and linked browsers
 ```
 
-- The native screens in the designs are kept. The standard login step needs a brief browser hop, which should pass without user input. **Prototype PT-04** must confirm this.
-- Ending the previous phone's session uses the authentication service's admin API, also checked in PT-04.
-- A new account then sets its name, photo and username. A returning account is offered recovery.
+- The native screens in the designs are kept. The login step needs a brief browser hop. [Prototype PT-04](../06-prototypes/pt-04-phone-login.md) showed that it passes without user input on the server side. The Android side is still to be tested.
+- **Custom login pages:** two pages in the authentication service are replaced. They continue automatically only if the person has just signed in as part of the same request. Otherwise they clear the old session and need a new ticket. This stops an interrupted login from opening someone else's account.
+- **Tickets** work once, for one minute, and only with a secret (PKCE) held by the app that asked.
+- **"Login complete"** closes the browser session and settles the case of two phones signing in together.
+- If a login fails after the old phone is signed out, the user requests another code.
+- Ending sessions uses the authentication service's admin API, which PT-04 confirmed.
+- A new account gets a neutral placeholder name in Matrix, then sets its real name, photo and username in the Whisprr service.
+- A returning account is offered recovery. Linked browsers stay signed in, and the new phone lists them with one button to remove them all (D-22). This matters most when a phone number has passed to a new owner.
 
 ## Send and receive a message
 
@@ -76,7 +83,11 @@ The Devices module refuses a fifth browser and unlinks browsers unused for 30 da
 
 ## Turn on recovery, and recover
 
-**Turning on:** the app generates a recovery key, shows it, offers to save it to a password manager or a file, and asks the user to confirm part of it. New message keys are then encrypted and backed up automatically.
+**Turning on:** the app generates a recovery key, shows it, offers to save it to a password manager or a file, and asks the user to confirm part of it. The recovery key can then open the encrypted key backup.
+
+**Key backup:** every account has one from the start, even without recovery (D-25). Its key is held by the user's own devices and passed to a browser when it is linked. The server cannot open it.
+
+**Turning off:** the data that lets the recovery key open the backup is deleted, and the backup key is changed so that an old recovery key is useless. The backup itself stays for linked browsers.
 
 **Recovering:** after signing in on a new phone, the user enters the recovery key. The app unlocks the backup and loads history as a browser does.
 
@@ -86,7 +97,7 @@ The Devices module refuses a fifth browser and unlinks browsers unused for 30 da
 | Lost the key, but has a linked browser | The browser can approve the phone and pass on the keys, then a new recovery key is made. **Prototype PT-03** |
 | Lost the key and all devices | Account, contacts and groups return. Old messages cannot be opened |
 
-In the last case the encryption identity is reset, and contacts see a security notice.
+In the last case the old key backup is deleted, a new one is started, the encryption identity is reset, and contacts see a security notice.
 
 ## Contact someone new
 
@@ -103,6 +114,9 @@ In the last case the encryption identity is reset, and contacts see a security n
 4. The person can read messages from that point on. When someone leaves, the encryption key changes before the next message.
 
 Before the last admin leaves, the app makes the longest-standing member admin. If an account is deleted, the Whisprr service does this instead.
+
+- Every group is created with history set to `joined`, and this cannot be changed later (ADR-16).
+- When many people are added at once, the app adds them in batches and shows progress.
 
 ## Block someone
 

@@ -42,8 +42,9 @@ After that, consider limiting web history to a recent period (R-01). This would 
 | Q-15 | Decide on a logo | Stage 5 | Store listing |
 | Q-19 | Name safety reviewers and a response time | Stage 5 | Beta |
 | Q-30 | May the small policy module be published as open source? | Stage 2 | Its licence |
+| Q-32 | Must the custom login pages also be published as open source? | Stage 2 | Their licence |
 
-**About Q-30:** the module runs inside Synapse, which uses the AGPL licence, so it may have to follow the same terms. The safest plan is to keep the module small, put no secrets in it and publish it. The lawyer should confirm this. The apps and Whisprr service are separate programs, which the lawyer should also confirm.
+**About Q-30 and Q-32:** the module runs inside Synapse, which uses the AGPL licence, so it may have to follow the same terms. The safest plan is to keep the module small, put no secrets in it and publish it. The same applies to the two login pages, which run inside the authentication service. The lawyer should confirm this. The apps and Whisprr service are separate programs, which the lawyer should also confirm.
 
 ## Starting development
 

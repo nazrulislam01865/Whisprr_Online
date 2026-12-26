@@ -1,0 +1,21 @@
+{# Whisprr Online prototype. Continues without a tap only when both are true:
+   1. the request comes from the Whisprr Online app;
+   2. the person signed in as part of this request. IDs are time-ordered, so a session
+      newer than the request proves that. An older session belongs to an earlier login,
+      perhaps by someone else, so it is cleared and a new ticket is needed. #}
+{% extends "base.html" %}
+{% block title %}Signing in{% endblock title %}
+{% block content %}
+{% if client.client_id != "@@ANDROID_CLIENT@@" %}
+<h1>Allow access?</h1>
+<form method="POST"><input type="hidden" name="csrf" value="{{ csrf_token }}" />{{ button.button(text=_("action.continue")) }}</form>
+{% elif current_session.id > grant.id %}
+<h1>Signing in</h1>
+<form method="POST" id="go"><input type="hidden" name="csrf" value="{{ csrf_token }}" />{{ button.button(text=_("action.continue")) }}</form>
+<script>document.getElementById("go").submit();</script>
+{% else %}
+<h1>Signing in</h1>
+<div id="old">{{ logout.button(text=_("action.continue"), csrf_token=csrf_token, post_logout_action=action) }}</div>
+<script>document.querySelector("#old form").submit();</script>
+{% endif %}
+{% endblock content %}

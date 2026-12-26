@@ -67,7 +67,7 @@ End-to-end encryption hides message content from the server, but not every fact 
 | Data | Can the server read it? | Kept for |
 |---|---|---|
 | Message text, attachments and the emoji in reactions | No | Until deleted from the chat |
-| Encrypted copy of message keys, for recovery | No | Until replaced or deleted by the user |
+| Encrypted copy of message keys, for linked browsers and recovery | No | Until replaced, or the account is deleted |
 | Phone number, username, account status | Yes | Life of the account |
 | Display name, bio, profile and group photos | To be decided in Phase 4 | Life of the account or group |
 | Contact matching data | Limited, protected form; method to be decided in Phase 3 | Until matching is turned off |
