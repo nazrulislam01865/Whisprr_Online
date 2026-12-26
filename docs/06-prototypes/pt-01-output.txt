@@ -1,0 +1,95 @@
+PASS 1 One-to-one chat between native and web
+   ok  browser is signed by its owner
+   ok  native to web, en
+   ok  web to native, en
+   ok  native to web, bn
+   ok  web to native, bn
+   ok  native to web, emoji
+   ok  web to native, emoji
+   ok  no page errors under strict page rules -> []
+PASS 5 One person with a phone and a browser
+   ok  phone and browser both read it -> [true,true]
+   ok  phone message appears in browser
+   ok  browser message appears on phone
+   ok  other person reads both
+PASS 3 A photo-sized file in both directions
+   ok  native to web is identical -> {"bytes":3000021}
+   ok  web to native is identical
+   ok  both files are stored -> 2
+   ok  stored files are unreadable
+PASS 4 Offline recipient, then a restart
+   ok  browser has all 30 once, in order -> 30
+   ok  phone has all 30 once, in order -> 30
+   ok  browser still reads messages from before the restart
+PASS 6 Someone joins a group
+   ok  newcomers read new messages -> []
+   ok  chitra: earlier native message withheld by server -> 404
+   ok  chitra: cannot decrypt a copy of the native message -> {"error":"no key for this message"}
+   ok  dina: earlier native message withheld by server -> 404
+   ok  dina: cannot decrypt a copy of the native message -> {"error":"no key for this message"}
+   ok  Babul can decrypt the same native copy
+   ok  chitra: earlier web message withheld by server -> 404
+   ok  chitra: cannot decrypt a copy of the web message -> {"error":"no key for this message"}
+   ok  dina: earlier web message withheld by server -> 404
+   ok  dina: cannot decrypt a copy of the web message -> {"error":"no key for this message"}
+   ok  Babul can decrypt the same web copy
+   ok  newcomer history starts after joining -> 2
+PASS 6b Comparison: history setting left at "shared"
+   ok  newcomer DOES read the earlier message, so the setting matters -> {"body":"Meant only for earlier members"}
+PASS 7 Someone is removed, and someone leaves
+   ok  both could read just before
+   ok  remaining people read on
+   ok  nothing later is delivered
+   ok  chitra: later native message withheld, and a copy cannot be decrypted -> {"status":404,"error":"no key for this message"}
+   ok  dina: later native message withheld, and a copy cannot be decrypted -> {"status":404,"error":"no key for this message"}
+   ok  Babul can decrypt the same native copy
+   ok  chitra: later web message withheld, and a copy cannot be decrypted -> {"status":404,"error":"no key for this message"}
+   ok  dina: later web message withheld, and a copy cannot be decrypted -> {"status":404,"error":"no key for this message"}
+   ok  Babul can decrypt the same web copy
+   ok  native key changed
+   ok  web key changed
+PASS 8 A hidden device added by a dishonest server
+   ok  browser knows the device is unsigned
+   ok  Babul's real phone counts as signed
+   ok  native: hidden device gets the locked message but no key -> {"error":"no key for this message"}
+   ok  native: real phone can read it
+   ok  web: hidden device gets the locked message but no key -> {"error":"no key for this message"}
+   ok  web: real phone can read it
+   ok  comparison: with the library default the hidden device DOES read
+   ok  message from the hidden device is not shown in the browser
+   ok  nor on the phones
+PASS 10 Unknown app registers with the login server
+   ok  every form of the address is refused -> {"/oauth2/registration":403,"/oauth2/registration/":403,"//oauth2/registration":404,"/oauth2/%72egistration":403,"/x/../oauth2/registration":403,"/oauth2/registration?x=1":403}
+   ok  without the gateway it would be allowed -> 201
+   ok  phone login still works
+PASS 2 What the server holds
+   ok  search works (unencrypted control is found)
+   ok  encrypted messages are present -> 53
+   ok  no message text in the database -> {"searched":53,"found":[],"bytes":565386}
+   ok  no message text in the logs -> {"bytes":271705}
+   ok  no message text in the phone files either
+
+10 of 10 passed
+   [11 s] accounts created
+   [25 s] apps started; failed: []
+   [403 s] everyone joined
+PASS 9a Group of 256: messages from native and web
+   ok  member count -> 256
+   ok  native, first message -> {"people":255,"missing":0,"send ms":2402,"received ms":{"half":3285,"95%":3683,"last":3725}}
+   ok  native, next message -> {"people":255,"missing":0,"send ms":477,"received ms":{"half":1521,"95%":1952,"last":1997}}
+   ok  web, first message -> {"people":256,"missing":0,"send ms":3182,"received ms":{"half":4071,"95%":4443,"last":4480},"browser sent KB":624}
+   ok  web, next message -> {"people":256,"missing":0,"send ms":656,"received ms":{"half":1565,"95%":1974,"last":2004},"browser sent KB":2}
+   [422 s] 9a done
+PASS 9b One person joins the full group, after one leaves
+   ok  native, after leaving -> {"people":254,"missing":0,"send ms":991,"received ms":{"half":2152,"95%":2669,"last":2713}}
+   ok  web, after leaving -> {"people":255,"missing":0,"send ms":1466,"received ms":{"half":2406,"95%":2784,"last":2819},"browser sent KB":604}
+   ok  native, after joining -> {"people":255,"missing":0,"send ms":1269,"received ms":{"half":2192,"95%":2594,"last":2621}}
+   ok  web, after joining -> {"people":256,"missing":0,"send ms":1522,"received ms":{"half":2494,"95%":2912,"last":2952},"browser sent KB":607}
+   ok  leaver cannot read later messages
+   ok  leaver could read earlier ones
+   ok  newcomer cannot read earlier messages
+   ok  newcomer can read new ones
+   [442 s] 9b done
+   [444 s] server memory: whisprr-prototype-synapse-1 298MiB / 15.71GiB 4.77%; whisprr-prototype-postgres-1 170MiB / 15.71GiB 5.61%
+
+2 of 2 passed

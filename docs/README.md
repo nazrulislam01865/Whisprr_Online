@@ -18,7 +18,7 @@ Whisprr Online is a private chat application for Android and the web. This folde
 
 | Prototype | Result |
 |---|---|
-| [PT-01 Encrypted chat](06-prototypes/pt-01-encrypted-chat.md) | Library part passed, confirmation runs in progress; Android part not yet tested |
+| [PT-01 Encrypted chat](06-prototypes/pt-01-encrypted-chat.md) | Library part passed; Android part not yet tested |
 | [PT-04 Phone login](06-prototypes/pt-04-phone-login.md) | Server part passed; Android part not yet tested |
 
 ## Decision log

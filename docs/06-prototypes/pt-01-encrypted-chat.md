@@ -1,6 +1,6 @@
 # PT-01 result: Encrypted chat
 
-**Library part: passed, confirmation runs in progress.** 26 December 2026 · [Test code](../../prototypes/pt-01-encrypted-chat/README.md)
+**Library part: passed.** 26 December 2026 · [Test code](../../prototypes/pt-01-encrypted-chat/README.md) · [Full output](pt-01-output.txt)
 
 The encryption library used by Android and the web library exchanged messages and photos both ways. This includes a group of 256 where people joined and left. The rule to stop and reconsider Matrix does not apply.
 
@@ -8,7 +8,7 @@ The encryption library used by Android and the web library exchanged messages an
 
 ## Results
 
-Provisional: each scenario has passed once. Two full runs from empty databases are in progress, and their output will be added here.
+All scenarios gave the same results in two full runs from empty databases. The saved output is from the second run.
 
 | # | Scenario | Result |
 |---|---|---|
@@ -25,12 +25,14 @@ Provisional: each scenario has passed once. Two full runs from empty databases a
 
 ### Group of 256
 
+Times are the slower of the two runs.
+
 | Measure | From native | From browser |
 |---|---|---|
-| First message: read by everyone within | 4.6 s | 4.9 s |
-| Next message | 1.9 s | 2.1 s |
+| First message: read by everyone within | 4.0 s | 4.8 s |
+| Next message | 2.0 s | 2.0 s |
 | Data sent for the first message | Not measured | About 620 KB |
-| Data sent for the next message | Not measured | About 3 KB |
+| Data sent for the next message | Not measured | About 2 KB |
 
 The first message costs more because it carries a new key for every device. This happens again after someone leaves, or after 100 messages or 7 days. Everything ran on one 4-core machine, so these times leave out real mobile networks. PT-06 tests capacity.
 
@@ -39,7 +41,7 @@ The first message costs more because it carries a new key for every device. This
 1. **The group history setting is essential.** With Matrix's usual setting, the apps gave a newcomer the keys to earlier messages, and the newcomer read them. Setting history to `joined` stopped this. A group admin must not be able to change it back.
 2. **The safe device rule is not the library's default.** With the default, the secretly added device could read messages. Both apps must turn on the stricter rule (ADR-10).
 3. **The server's normal limits are too low for chat.** It allows about 10 quick messages, then one every 5 seconds, and 10 invitations, then one every 3 seconds. The tests raised both.
-4. **Filling a large group is heavy work.** With everyone online, 254 people joining took about 6 minutes. Each arrival makes every other app check the member's devices, which added up to about 61,000 server requests.
+4. **Filling a large group is heavy work.** With everyone online, 254 people joining took about 6 minutes. Each arrival makes every other app check the member's devices, which added up to about 61,000 server requests in a trial run.
 5. **The web app is a sizeable download.** The libraries alone are about 2.1 MB compressed. They worked under strict page rules, with one exception that lets the page run the encryption module (`wasm-unsafe-eval`).
 6. **Linking a browser needs the right order.** It must fetch the account's public keys before importing the private ones.
 
