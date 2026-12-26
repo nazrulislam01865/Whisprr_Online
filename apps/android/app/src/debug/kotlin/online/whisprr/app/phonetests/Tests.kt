@@ -159,6 +159,7 @@ class Tests(private val context: Context, private val person: Person, private va
     private suspend fun linking() {
         val me = open("main") ?: return skip("Run “Chatting” first")
         me.start()
+        me.browsers.removeAll()
         person.tell("On the computer, open http://localhost:9999 and scan the code shown there.")
         check("the camera reads the code", true, "${link(me)}")
         check("one browser is listed", eventually { me.browsers.list().size == 1 })

@@ -21,6 +21,8 @@ class Helper {
     suspend fun needsApproval(friend: String, about: String) = ask("status", "user" to friend, "about" to about).getBoolean("needsApproval")
     suspend fun accept(friend: String, about: String) { ask("accept", "user" to friend, "about" to about) }
     suspend fun network(on: Boolean) { ask("network", "on" to on) }
+    /** Only when a program plays the person at the computer. */
+    suspend fun browser(vararg values: Pair<String, Any>): JSONObject = ask("browser", *values)
     suspend fun report(text: String) { ask("report", "text" to text) }
 
     private suspend fun ask(action: String, vararg values: Pair<String, Any>): JSONObject = withContext(Dispatchers.IO) {

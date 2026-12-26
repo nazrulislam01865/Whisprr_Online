@@ -7,6 +7,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 import android.util.Size as Pixels
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
@@ -44,7 +45,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.credentials.CreatePasswordRequest
@@ -111,7 +111,7 @@ private class OnScreen(private val activity: FragmentActivity) : Person {
 /** Development builds open here. Texts are not translated, because no user sees them. */
 @Composable
 fun StartScreen() {
-    val activity = LocalContext.current as FragmentActivity
+    val activity = LocalActivity.current as FragmentActivity
     val person = remember { OnScreen(activity) }
     var version by remember { mutableIntStateOf(0) }
     val tests = remember { Tests(activity, person) { activity.runOnUiThread { version++ } } }
@@ -150,7 +150,7 @@ private fun PartCard(p: Tests.Part, tests: Tests, free: Boolean, run: () -> Unit
 
 @Composable
 private fun Scanner(found: CompletableDeferred<ByteArray>) {
-    val activity = LocalContext.current as FragmentActivity
+    val activity = LocalActivity.current as FragmentActivity
     var allowed by remember { mutableStateOf(false) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) allowed = true else found.completeExceptionally(IllegalStateException("the camera is not allowed")) }
     LaunchedEffect(Unit) { ask.launch(Manifest.permission.CAMERA) }

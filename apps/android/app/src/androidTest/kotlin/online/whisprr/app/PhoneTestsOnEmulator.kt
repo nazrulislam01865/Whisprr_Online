@@ -5,8 +5,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Base64
 import kotlin.concurrent.thread
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import online.whisprr.app.phonetests.Helper
 import online.whisprr.app.phonetests.Person
 import online.whisprr.app.phonetests.Tests
 import org.junit.Assert.assertEquals
@@ -23,13 +27,39 @@ class PhoneTestsOnEmulator {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val app = context.applicationContext as WhisprrApp
     private var key: String? = null
+    private val helper = Helper()
     private val cookies = mutableMapOf<String, String>()
     private val person = object : Person {
-        override fun openPage(address: String) { thread { browse(address) } }
-        override suspend fun scan(): ByteArray = error("needs a camera")
+        override fun openPage(address: String) {
+            // The approval page needs a real browser, because it runs a script.
+            thread { if ("/link/open" in address) runBlocking { helper.browser("approve" to address) } else browse(address) }
+        }
+        override suspend fun scan(): ByteArray = Base64.getDecoder().decode(helper.browser("open" to true).getString("qr"))
         override suspend fun unlock() = true
-        override suspend fun ask(question: String): Boolean = error("needs a person")
-        override fun tell(text: String) = Unit
+        /** Looks at the page on the computer instead of asking. */
+        override suspend fun ask(question: String): Boolean = withTimeoutOrNull(180_000) {
+            while (true) {
+                val b = helper.browser()
+                val rows = b.getJSONArray("rows").let { all -> (0 until all.length()).map { if (all.isNull(it)) null else all.getString(it) } }
+                val yes = when {
+                    "unreadable" in question -> b.getString("step") == "linked" && rows.size > 5 && null !in rows
+                    "removed" in question -> b.getString("step") == "removed"
+                    else -> question.substringAfter("“").substringBefore("”") in rows
+                }
+                if (yes) return@withTimeoutOrNull true
+                delay(500)
+            }
+            @Suppress("UNREACHABLE_CODE") false
+        } ?: false
+        override fun tell(text: String) {
+            val number = text.substringAfter("Type this number on the computer:\n\n", "").ifEmpty { return }
+            thread {
+                runBlocking {
+                    while (helper.browser().getString("step") != "check") delay(200)
+                    helper.browser("number" to number)
+                }
+            }
+        }
         override suspend fun saveKey(key: String): Boolean { this@PhoneTestsOnEmulator.key = key; return true }
         override suspend fun savedKey() = key
         override val many = 25 // an emulator without hardware help is many times slower than a phone
@@ -57,9 +87,9 @@ class PhoneTestsOnEmulator {
         }
     }
 
-    private fun run(id: String) = runBlocking {
+    private fun run(id: String, alone: Boolean = false) = runBlocking {
         val only = InstrumentationRegistry.getArguments().getString("part")
-        assumeTrue(only == null && id != "stopping" || only == id)
+        assumeTrue(only == null && !alone || only == id)
         val part = Tests.parts.first { it.id == id }
         tests.run(part)
         assertEquals(tests.report(), true, tests.outcome(part))
@@ -67,10 +97,12 @@ class PhoneTestsOnEmulator {
 
     @Test fun signingIn() = run("signing-in")
     @Test fun chatting() = run("chatting")
+    /** Needs an account from [chatting]. */
+    @Test fun linking() = run("linking", alone = true)
     @Test fun recovering() = run("recovering")
 
     /** Ends the app on purpose, so it runs alone. Afterwards run `-e part after-stopping`. */
-    @Test fun stopping() = run("stopping")
+    @Test fun stopping() = run("stopping", alone = true)
 
     @Test fun afterStopping() = runBlocking {
         assumeTrue(InstrumentationRegistry.getArguments().getString("part") == "after-stopping")

@@ -23,6 +23,8 @@ android {
         release { isMinifyEnabled = false }
     }
     buildFeatures { compose = true }
+    // Smaller files to download and send, at the cost of more space on the phone.
+    packaging { jniLibs.useLegacyPackaging = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -30,6 +32,7 @@ android {
     lint {
         warningsAsErrors = false
         abortOnError = true
+        disable += "CredManMissingDal" // for passwords shared with a website, which the recovery key is not
     }
 }
 dependencies {

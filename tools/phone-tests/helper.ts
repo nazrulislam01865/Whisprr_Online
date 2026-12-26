@@ -3,9 +3,12 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
 import { build } from 'esbuild';
 import { Friend, lastCode } from './friend.ts';
 
+// For the emulator, a program plays the person at the computer: BROWSER=1 opens the page in a real browser.
+const page = process.env.BROWSER ? await (createRequire(import.meta.url)('playwright') as any).chromium.launch({ handleSIGTERM: false }).then((b: any) => b.newPage()) : undefined;
 process.chdir(import.meta.dirname);
 mkdirSync('.run/web/pkg', { recursive: true });
 await build({ entryPoints: ['web/app.js'], bundle: true, format: 'esm', platform: 'browser', target: 'es2022', outfile: '.run/web/app.js', define: { global: 'globalThis' }, logLevel: 'error' });
@@ -30,6 +33,14 @@ const actions: Record<string, (b: any) => unknown> = {
   status: ({ user, about }) => friend(user).status(about),
   accept: async ({ user, about }) => { await friend(user).accept(about); return {}; },
   network: ({ on }) => { execFileSync('docker', ['compose', on ? 'unpause' : 'pause', 'gateway'], { cwd: '../../services/matrix', stdio: 'ignore' }); return {}; },
+  browser: async ({ number, open, approve }) => {
+    if (!page) throw new Error('start the helper with BROWSER=1');
+    // The approval page normally opens on the phone. An emulator without a browser borrows this one, with its own cookies.
+    if (approve) await (await (await page.context().browser().newContext()).newPage()).goto(approve);
+    if (open) { await page.goto('http://localhost:9999/'); await page.waitForFunction(() => (window as any).qr); }
+    if (number) { await page.fill('#number', number); await page.click('#check button'); }
+    return page.evaluate(() => { const w = window as any; return { step: w.step, qr: w.qr, rows: w.rows(), status: document.getElementById('status')!.textContent }; });
+  },
   report: ({ text }) => { writeFileSync('.run/report.txt', text); console.log('\n' + text + '\nSaved in tools/phone-tests/.run/report.txt'); return {}; },
 };
 createServer(async (req, res) => {

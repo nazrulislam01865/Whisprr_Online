@@ -21,7 +21,7 @@ internal class Http(private val base: String) {
             c.readTimeout = 60_000
             c.instanceFollowRedirects = false
             token?.let { c.setRequestProperty("Authorization", "Bearer $it") }
-            (body ?: JsonObject(emptyMap()).takeIf { method == "POST" })?.let {
+            (body ?: JsonObject(emptyMap()).takeIf { method != "GET" })?.let {
                 c.doOutput = true
                 c.setRequestProperty("Content-Type", "application/json")
                 c.outputStream.use { out -> out.write(it.toString().toByteArray()) }

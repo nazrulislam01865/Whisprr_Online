@@ -1,0 +1,114 @@
+# Runs on every push. Outside actions are fixed to exact versions, and nothing here can write to the repository.
+name: Checks
+on: push
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: No secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: Search all history
+        run: |
+          curl -fsSL -o /tmp/gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz" | sha256sum -c
+          tar xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks git --redact --no-banner .
+
+  service:
+    name: Whisprr service
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: test }
+        ports: ["127.0.0.1:55433:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - run: npm ci && npm run check && npm test
+        working-directory: services/whisprr
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: services/whisprr
+
+  sign-in:
+    name: Sign-in with a real browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - run: npm install -g playwright@1.63.0 && playwright install --with-deps chromium-headless-shell
+      - run: ./dev.sh fresh
+        working-directory: services/matrix
+      - run: NODE_PATH=$(npm root -g) npm test
+        working-directory: services/e2e
+      - if: failure()
+        run: ./dev.sh logs
+        working-directory: services/matrix
+
+  android:
+    name: Android app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - run: node design/tokens/generate.mjs --check
+      - name: Build, unit tests and Android's own checks
+        run: ./gradlew --console=plain :connector:testDebugUnitTest :app:lintDebug :app:assembleRelease :app:assembleDebug
+        working-directory: apps/android
+      - name: Keep the app for a real phone
+        run: mkdir -p /tmp/phone && cp app/build/outputs/apk/debug/app-debug.apk /tmp/phone/whisprr-phone-tests.apk
+        working-directory: apps/android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: whisprr-phone-tests, path: /tmp/phone/whisprr-phone-tests.apk, retention-days: 14 }
+
+  emulator:
+    name: Phone tests on an emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: Start the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis_playstore;x86_64" | tail -1
+          echo no | avdmanager create avd -n phone -k "system-images;android-36;google_apis_playstore;x86_64" -d pixel_7
+          nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 >/tmp/emulator.log 2>&1 &
+      - run: npm install -g playwright@1.63.0 && playwright install --with-deps chromium-headless-shell
+      - run: ./dev.sh fresh
+        working-directory: services/matrix
+      - run: ./gradlew --console=plain :app:assembleDebug :app:assembleDebugAndroidTest -Pabi=x86_64
+        working-directory: apps/android
+      - run: PATH="$ANDROID_HOME/platform-tools:$PATH" ./emulator.sh
+        working-directory: tools/phone-tests
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: emulator-results, path: tools/phone-tests/.run/results, include-hidden-files: true, if-no-files-found: ignore, retention-days: 14 }

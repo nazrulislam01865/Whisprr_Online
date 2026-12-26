@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up value in SecretsTest.kt. It belongs to no account."
+regexes = ['''KC82PURLUllgZ251fIOKkZifpq20u8LJ0Nfe5ezz\+gE''']
