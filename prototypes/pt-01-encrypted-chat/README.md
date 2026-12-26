@@ -16,10 +16,9 @@ The first build takes several minutes, and the group test about seven more. `SIZ
 
 | Path | Purpose |
 |---|---|
-| `native/` | Command-line stand-in for the Android app, using the library beneath the official Kotlin package |
 | `web/` | Minimal page using the official Matrix web library |
 | `tests/run.ts` | Scenarios 1 to 8 and 10 |
 | `tests/group.ts` | Group of 256 |
-| `../shared/` | Servers, settings and login helper, also used by PT-04 |
+| `../shared/` | Servers, settings, login helper and the command-line stand-in for the Android app |
 
 Servers listen only on this computer. Secrets are generated for each run and never committed.

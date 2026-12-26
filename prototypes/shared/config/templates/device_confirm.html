@@ -1,0 +1,7 @@
+<script>
+fetch("http://localhost:9000/v1/links/confirmed?code={{ grant.user_code }}", { credentials: "include" }).then((r) => {
+  if (!r.ok) return;
+  document.getElementById("confirm_device").checked = true;
+  document.querySelector('button[value="consent"]').click();
+});
+</script>

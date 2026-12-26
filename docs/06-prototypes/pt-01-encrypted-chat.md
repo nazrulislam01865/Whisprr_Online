@@ -60,7 +60,7 @@ The lock in CR-15 has not been tested. The policy module does not exist yet.
 ## Limits
 
 - **Not tested:** Kotlin, Android storage, background limits, real networks, TLS, or many busy groups at once.
-- The browser was linked with a recovery key. PT-02 tests QR linking.
+- The browser was linked with a recovery key. [PT-02](pt-02-qr-linking.md) tests QR linking.
 - Both apps used Matrix's older sync method. The official Android package uses a newer one, which the real-phone test must cover.
 - Most of the 256 members used accounts made by an admin tool, held keys in memory and shared one program.
 - A message sent at the same moment as a removal may still reach the person removed.
@@ -68,4 +68,4 @@ The lock in CR-15 has not been tested. The policy module does not exist yet.
 
 ## Next step
 
-Continue with PT-02 (QR linking and full history). The Android parts of PT-01 to PT-04 need a computer with Android Studio.
+[PT-02](pt-02-qr-linking.md) (QR linking and full history) followed. The Android parts of PT-01 to PT-04 need a computer with Android Studio.

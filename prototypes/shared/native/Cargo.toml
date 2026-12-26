@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-matrix-sdk = { version = "=0.21.0", default-features = false, features = ["e2e-encryption", "automatic-room-key-forwarding", "sqlite", "bundled-sqlite", "rustls-aws-lc-rs"] }
+matrix-sdk = { version = "=0.21.0", default-features = false, features = ["e2e-encryption", "automatic-room-key-forwarding", "experimental-push-secrets", "unstable-msc3814", "sqlite", "bundled-sqlite", "rustls-aws-lc-rs"] }
 tokio = { version = "1", features = ["full"] }
 serde_json = "1"
 anyhow = "1"

@@ -4,9 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${KEEP:-}" ] || trap 'docker compose -f ../shared/compose.yaml down -v >/dev/null 2>&1' EXIT
-export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/native/target}"
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/../shared/native/target}"
 export NATIVE="$CARGO_TARGET_DIR/debug/native-client"
-cargo build --quiet --locked --manifest-path native/Cargo.toml
+cargo build --quiet --locked --manifest-path ../shared/native/Cargo.toml
 (cd web && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && node build.mjs)
 CONSENT_MODE=auto ../shared/start.sh
 node tests/run.ts

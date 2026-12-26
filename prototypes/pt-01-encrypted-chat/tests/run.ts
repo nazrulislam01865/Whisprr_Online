@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { MAS, HS, http } from '../../shared/client.ts';
 import { sh, wait, scenario, finish } from '../../shared/harness.ts';
-import { native, signIn, phone, web, roomState, event, phoneNumber, until, close, store, type Person } from './setup.ts';
+import { native, signIn, phone, web, roomState, event, phoneNumber, until, close, store, type Person } from '../../shared/setup.ts';
 
 const texts = { en: 'Lunch at the river cafe tomorrow?', bn: 'আগামীকাল দুপুরে নদীর ধারে দেখা হবে?', emoji: '👩🏽‍🚀🎉 🇧🇩 ❤️‍🔥' };
 const said: string[] = Object.values(texts);

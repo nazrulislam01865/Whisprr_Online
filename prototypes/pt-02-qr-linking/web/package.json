@@ -1,0 +1,6 @@
+{
+  "name": "pt-02-web-client",
+  "private": true,
+  "type": "module",
+  "dependencies": { "esbuild": "0.28.2", "jsqr": "1.4.0", "matrix-js-sdk": "45.4.0", "qrcode": "1.5.4" }
+}

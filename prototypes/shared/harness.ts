@@ -8,6 +8,7 @@ export const sh = (c: string, env = {}) => execSync(c, { encoding: 'utf8', env: 
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function up(url: string) { for (let i = 0; i < 90; i++) { try { if ((await fetch(url)).ok) return; } catch {} await wait(1000); } throw new Error('not ready: ' + url); }
 export async function scenario(id: string, name: string, fn: () => Promise<Record<string, [boolean, unknown?]>>) {
+  if (process.env.ONLY && !process.env.ONLY.split(',').includes(id)) return; // for development
   let checks: Record<string, [boolean, unknown?]>;
   try { checks = await fn(); } catch (e: any) { checks = { 'ran without error': [false, String(e.stack ?? e).slice(0, 400)] }; }
   const pass = Object.values(checks).every(([ok]) => ok);
