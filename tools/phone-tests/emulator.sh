@@ -27,7 +27,7 @@ passes linking 400
 passes recovering 600
 
 adb shell run-as $PACKAGE cat no_backup/phone-tests/results.json >"$OUT/results.json"
-node -e 'for (const [part, r] of Object.entries(JSON.parse(require("fs").readFileSync(process.argv[1])))) for (const c of r.checks ?? []) if (/\d/.test(c.detail ?? "")) console.log("  " + part + ": " + c.text + " (" + c.detail + ")")' "$OUT/results.json"
+node -e 'for (const [part, r] of Object.entries(JSON.parse(require("fs").readFileSync(process.argv[1])))) for (const c of r?.checks ?? []) if (/\d/.test(c.detail ?? "")) console.log("  " + part + ": " + c.text + " (" + c.detail + ")")' "$OUT/results.json"
 
 # A new person signs up in the app itself, with the phone's real browser.
 echo "Running: signing up on the screen, with Chrome"
