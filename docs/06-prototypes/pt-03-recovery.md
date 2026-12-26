@@ -1,16 +1,16 @@
 # PT-03 result: recovery on a new phone
 
-**Library part: passed, with our own steps in three places and one gap for the owner to decide.** 26 December 2026 · [Test code](../../prototypes/pt-03-recovery/README.md) · [Full output](pt-03-output.txt)
+**Library part: passed, with our own steps in several places. The stand-by device closes the one gap found, and its use is for the owner to decide.** 26 December 2026 · [Test code](../../prototypes/pt-03-recovery/README.md) · [Full output](pt-03-output.txt)
 
 With the recovery key, or with a linked browser, messages and photos return on a new phone. Starting fresh works with one SMS code, and the old locked copy can be restored for 30 days.
 
-**The gap:** messages that arrive between losing the phone and recovering can stay unreadable for good. A linked browser prevents this.
+**The gap:** messages that arrive between losing the phone and recovering can stay unreadable for good. A linked browser prevents this. So does a **stand-by device**, an experimental Matrix feature tested here, once a server fault is worked around.
 
 **PT-03 is not finished.** A command-line program stood in for the Android app. Saving the key, the screens and app storage need a real phone.
 
 ## Results
 
-All 89 checks gave the same results in two full runs from empty databases. The saved output is from the second run.
+All 120 checks gave the same results in two full runs from empty databases. The saved output is from the second run.
 
 | # | Scenario | Result |
 |---|---|---|
@@ -28,6 +28,19 @@ All 89 checks gave the same results in two full runs from empty databases. The s
 | 12 | What the server sees | Pass: no recovery key, backup key or message text in databases or logs |
 | 13 | Messages sent while there was no working phone | Recorded: some stay unreadable, as explained below |
 
+With a stand-by device:
+
+| # | Scenario | Result |
+|---|---|---|
+| 14 | Messages sent while the phone was lost | Pass: all readable after recovery. Without the device, they stayed locked |
+| 15 | Messages sent between signing in and entering the key | Pass: readable. Without the device, locked |
+| 16 | A second lost phone | Pass: a new stand-by device was made and worked again |
+| 17 | 2,000 messages from 20 contacts while away | Pass: all readable, even after the app was stopped three times midway |
+| 18 | Replace the key, turn recovery off, start fresh | Pass: the old key opens nothing, and turning off or starting fresh removes the device |
+| 19 | Side effects | Pass: it survives the phone's sign-out, is signed by its owner, causes no security notice and is not listed as a browser. An unsigned replacement received no keys |
+| 20 | What the server sees | Pass: none of its private keys |
+| 21 | Every contact learns of it | Pass **with our own step**. The server alone misses some contacts |
+
 The 30 days were simulated with a test clock.
 
 ## The gap: messages sent while there was no working phone
@@ -38,12 +51,24 @@ A sender's app locks each message for the devices that exist at that moment. Wit
 |---|---|---|---|
 | After the phone was lost | **Lost**, unless the contact was still using a chat key that the old phone had saved | Readable | Lost |
 | After signing in, before entering the key | **Lost** | Readable | Lost |
-| At the moment recovery finished | Sometimes lost | Readable | Lost |
+| At the moment recovery finished | Sometimes lost | Readable | Sometimes lost |
 | Two seconds later | Readable | Readable | Readable |
 
 Chat keys change after 100 messages, after a week, or when a device leaves. Someone who loses a phone for a few days, with no linked browser, should therefore expect gaps. The message is shown as received but cannot be opened.
 
-Matrix has a possible answer: a **stand-by device**. It is a locked, sleeping device on the server that receives keys while no phone works, and that the recovery key opens. Both libraries contain it, but the server feature is experimental. It was not tested, and could only help people who turned recovery on.
+## The stand-by device
+
+This is a locked, sleeping device on the server. It collects message keys while no phone works, and the recovery key opens it. It closed the gap in every scenario, but only for people who turned recovery on.
+
+| Point | What we found |
+|---|---|
+| **Server fault** | Synapse announces the device before storing its keys, and does not announce it again. Across all runs, only 4 to 9 of 10 contacts who were online used it. Renaming the user's own phone afterwards makes contacts look again, and then all 10 did |
+| **Library hazard** | The library's ready-made "start" function replaces the device even if reading it failed, which would destroy the collected keys. Our steps make a new one only after the old one has been read |
+| **Experimental** | The feature is marked experimental in Synapse and unstable in the library. An update could change or remove it |
+| **Someone with only the SMS code** | They can replace or delete the device, so messages from that time may be lost. They cannot read anything, and an unsigned replacement gets no keys |
+| **More for the recovery key to open** | Someone with the recovery key and account access could already read the full history. This adds messages sent while the phone was lost |
+
+If the feature breaks or is removed, the product returns to today's situation: messages from the gap stay locked, and nothing else is affected.
 
 ## What we learned
 
@@ -64,15 +89,22 @@ The owner accepted these on 2026-12-26 (D-30), and the architecture has been upd
 | CR-25 | Whisprr service, [security](../04-system-architecture/security-and-privacy.md), data kept | The Whisprr service sets the locked copy aside before a new phone is signed in, deletes it after 30 days, and gives a one-time permission to start fresh |
 | CR-26 | FR-BAK-05, recovery screens | Ask for the recovery key straight after the SMS code, and explain that messages sent in between may stay locked. Suggest linking a browser as a safeguard. Test the stand-by device before deciding whether to add it |
 
+**Proposed, needs the owner's approval:**
+
+| ID | Affects | Change |
+|---|---|---|
+| CR-27 | FR-BAK-05, R-28, operations | Add the stand-by device for people who turn recovery on, using our own steps. Keep the warning and the linked-browser advice as a fallback. Put it behind a switch so it can be turned off, run scenarios 14 to 21 in every release, and report the server fault to Synapse's developers |
+
 For CR-25, the service needs brief access to the account's encrypted data at sign-in. It cannot read messages, but that access is powerful and should be part of the security review.
 
 ## Decision on Matrix
 
-Scenarios 1 to 12 passed. Under the agreed rule, the library parts of PT-01 to PT-04 support staying with Matrix. The Android parts of all four stay open until checkpoint GT-2.
+Scenarios 1 to 12 passed. The stand-by device does not affect this decision. Under the agreed rule, the library parts of PT-01 to PT-04 support staying with Matrix. The Android parts of all four stay open until checkpoint GT-2.
 
 ## Limits
 
 - **Not tested:** Kotlin, Android storage and password managers, a real phone, slow networks, TLS, or recovery while other chats are busy.
 - The large history held text only, was written in one session, and ran on one 4-core computer.
 - The stand-in service keeps the copies in memory. The real one needs a database, a deletion job and monitoring.
+- The stand-by device was tested for minutes, not weeks. Its weekly renewal, long absences and large groups were not tested.
 - This is not a security review.
