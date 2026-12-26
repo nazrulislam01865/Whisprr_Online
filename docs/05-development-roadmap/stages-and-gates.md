@@ -43,6 +43,19 @@ Each prototype ends with a short written result. Also choose the push gateway, a
 
 **If GT-2 is not passed, full development does not start.**
 
+**Changed on 2026-12-26 (D-33):** the owner started Stage 2 before GT-2. The phone tests of PT-01 to PT-04 now come first in Stage 2, using the real app's Matrix connector. If PT-01 or PT-03 fails, development stops for a decision. The other conditions move to GT-2b.
+
+### GT-2b: May a real person use it?
+
+Until every item is true, only the owner's own number and invented accounts are used.
+
+- The lawyer has confirmed that encryption, hosting location and the operator's duties are workable, and has set the minimum age.
+- PT-01 to PT-04 pass on a real phone.
+- Encryption in transit, real networks and the verified web address for returning to the app are tested on a private test server.
+- Real SMS codes arrive on each main network, and a daily spending limit works.
+- Notifications (PT-05), custom features (PT-07) and capacity (PT-06) have results, on five popular phone models where possible.
+- A backup person is named for outages and security updates.
+
 ## Stage 2: Sign-up and first chats
 
 **Goal:** two people can register on Android and exchange encrypted messages.
@@ -89,6 +102,9 @@ Each prototype ends with a short written result. Also choose the push gateway, a
 - Every *Must* requirement passes its acceptance criteria on Android and web.
 - Any *Should* requirement not finished has been moved, with the owner's agreement.
 - No known bug loses messages or weakens privacy.
+- The apps use an encryption library version without the fault found in PT-02 (R-27).
+- A replaced recovery key opens nothing on the server, tested directly against its data (CR-24).
+- The stand-by device passes its tests, including long absences and large groups, and can be switched off without other effects (CR-27).
 
 New features stop here.
 

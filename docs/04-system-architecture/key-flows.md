@@ -28,7 +28,7 @@ sequenceDiagram
 ```
 
 - The native screens in the designs are kept. The login step needs a brief browser hop. [Prototype PT-04](../06-prototypes/pt-04-phone-login.md) showed that it passes without user input on the server side. The Android side is still to be tested.
-- **Custom login pages:** two pages in the authentication service are replaced. They continue automatically only if the person has just signed in as part of the same request. Otherwise they clear the old session and need a new ticket. This stops an interrupted login from opening someone else's account.
+- **Custom login pages:** two pages in the authentication service are replaced for this flow, and a third for [linking a browser](#link-a-browser). They continue automatically only if the person has just signed in as part of the same request. Otherwise they clear the old session and need a new ticket. This stops an interrupted login from opening someone else's account.
 - **Tickets** work once, for one minute, and only with a secret (PKCE) held by the app that asked.
 - **"Login complete"** closes the browser session and settles the case of two phones signing in together.
 - If a login fails after the old phone is signed out, the user requests another code.
@@ -74,12 +74,20 @@ The server stores the file but never sees its name, type or key. Synapse enforce
 ## Link a browser
 
 1. The web app shows a QR code that expires quickly and works once.
-2. The phone scans it, asks the user to confirm, and asks for the screen lock.
-3. The two devices open an encrypted channel. The phone approves the new session and passes the encryption identity and backup key.
-4. The browser loads encrypted history from the server, newest first, and decrypts it.
-5. The phone shows "New browser linked" and the browser joins the device list.
+2. The phone scans it, and the two devices open an encrypted channel.
+3. The phone shows two digits, which the user types into the browser. This proves that both ends share the same secret.
+4. The phone asks the user to confirm, and asks for the screen lock.
+5. The Whisprr service checks the four-browser limit and gives the phone a one-time ticket for this browser's code.
+6. The phone opens the approval page with the ticket. The page approves the browser without another SMS code or tap, and the phone's browser session is then closed.
+7. The phone passes the encryption identity and backup key through the encrypted channel.
+8. The browser loads encrypted history from the server, newest first, and decrypts it.
+9. The phone shows "New browser linked" and the browser joins the device list.
 
-The Devices module refuses a fifth browser and unlinks browsers unused for 30 days. **Prototype PT-02.**
+- **Ticket:** it works once, for one minute, for one account and one browser code. Only the phone can request it; a linked browser cannot.
+- **Custom approval page:** a third page in the authentication service is replaced. It continues automatically only for the code that the phone has just confirmed. For any other code, the standard warning page stays.
+- **Limits:** the Devices module refuses a fifth browser and unlinks browsers unused for 30 days.
+
+[PT-02](../06-prototypes/pt-02-qr-linking.md) tested this flow, except for the screen lock and the 30-day rule.
 
 ## Turn on recovery, and recover
 
@@ -87,17 +95,37 @@ The Devices module refuses a fifth browser and unlinks browsers unused for 30 da
 
 **Key backup:** every account has one from the start, even without recovery (D-25). Its key is held by the user's own devices and passed to a browser when it is linked. The server cannot open it.
 
-**Turning off:** the data that lets the recovery key open the backup is deleted, and the backup key is changed so that an old recovery key is useless. The backup itself stays for linked browsers.
+**Replacing the key:** the app changes the backup key and copies every message key into a new backup. It then stores the new secrets, deletes everything the old recovery key could open, and tells the Whisprr service to clear any copy it set aside. The library's own function must not be used alone, because it leaves the old key working (CR-24).
 
-**Recovering:** after signing in on a new phone, the user enters the recovery key. The app unlocks the backup and loads history as a browser does.
+**Turning off:** the same steps, but no new recovery key is made. The new backup stays for linked browsers, which receive its key by themselves.
+
+**Recovering:** the app asks for the recovery key straight after the SMS code, because messages that arrive in between may stay locked. It then unlocks the backup and loads history as a browser does.
 
 | Situation | Result |
 |---|---|
-| Has the recovery key | Full history returns |
-| Lost the key, but has a linked browser | The browser can approve the phone and pass on the keys, then a new recovery key is made. **Prototype PT-03** |
+| Has the recovery key | Full history returns. Messages sent while no phone worked normally return too, as explained below |
+| Lost the key, but has a linked browser | Both screens show the same three numbers. After the user confirms them, the browser passes on the keys and a new recovery key is made |
 | Lost the key and all devices | Account, contacts and groups return. Old messages cannot be opened |
 
-In the last case the old key backup is deleted, a new one is started, the encryption identity is reset, and contacts see a security notice.
+**Messages sent while no phone works** may stay locked for good, even with the recovery key, because no device was there to receive their keys. A linked browser prevents this, and so does the stand-by device below. The app still explains the risk during recovery, and suggests linking a browser when recovery is turned on (CR-26).
+
+**Stand-by device** (CR-27): a locked, sleeping device on the server that collects message keys while no phone works. Only people who turn recovery on have one.
+
+1. **Turning recovery on** creates it. The recovery key can open it.
+2. **The phone then renames itself**, which makes contacts' apps look at the account's devices again. Without this step, some contacts never use the stand-by device, because of a fault in Synapse.
+3. **Recovering** reads the collected keys first, saves them in the key backup, and only then makes a new stand-by device. The library's ready-made function must not be used, because it can replace the device after a failed read and destroy the keys.
+4. **Replacing the recovery key** makes a new one. **Turning recovery off** or **starting fresh** deletes it, so keys it had collected are not in the 30-day copy.
+
+The feature is experimental, so a switch can turn it off. Messages from the gap then stay locked, as they would without it, and nothing else changes.
+
+**Starting fresh** (the last case) keeps the old backup, still locked, for 30 days (D-28):
+
+1. Before any new phone is signed in, the Whisprr service sets aside a copy of the locked backup and the locked secrets. The phone cannot delete this copy.
+2. The user chooses to start without old messages. The service permits this once, only on that phone, and within 10 minutes of the SMS sign-in.
+3. The app creates a new encryption identity and backup. Linked browsers are signed out, and contacts see a security notice.
+4. For 30 days, the recovery key can restore the old messages. The service then deletes the copy.
+
+This protects against a mistaken tap, and against someone who takes over the phone number destroying the owner's history. All these steps were tested in [PT-03](../06-prototypes/pt-03-recovery.md).
 
 ## Contact someone new
 

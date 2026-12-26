@@ -1,0 +1,101 @@
+PASS 1 Browser linked by QR code
+   ok  the code can be read back from the picture
+   ok  signed in to the right account
+   ok  browser is signed by its owner
+   ok  key backup is active
+   ok  no taps on the approval pages -> ["/device/<id>","/device/<id>"]
+   ok  no new SMS code
+   ok  phone stays signed in
+   ok  message from before linking can be read
+   ok  message from the browser arrives
+   ok  phone lists the browser
+   ok  no page errors -> []
+   ok  time without the person -> "9695 ms"
+PASS 2 Same, for someone who skipped recovery
+   ok  the code can be read back from the picture
+   ok  signed in to the right account
+   ok  browser is signed by its owner
+   ok  key backup is active
+   ok  no taps on the approval pages -> ["/device/<id>","/device/<id>"]
+   ok  no new SMS code
+   ok  phone stays signed in
+   ok  message from before linking can be read
+   ok  message from the browser arrives
+   ok  phone lists the browser
+   ok  no page errors -> []
+   ok  time without the person -> "9639 ms"
+PASS 3 Expired, reused and declined codes
+   ok  code already used -> "The rendezvous session was not found and might have expired"
+   ok  declined on the phone -> ["The login failed, reason: user_cancelled","Failed decrypting the message"]
+   ok  code over a minute old -> "The rendezvous session was not found and might have expired"
+   ok  browser shows a new code by itself -> {"codes":2}
+   ok  the new code works
+PASS 4 Attacks on linking
+   ok  code with a changed key -> "no answer"
+   ok  stranger writes into the linking mailbox just before the phone -> {"phone":"23","browser":"23"}
+   ok  stranger writes into the linking mailbox and the browser reads it first -> {"phone":"no answer","codesShown":2}
+   ok  copied approval address -> "{\"error\":\"ticket_unknown\"}"
+   ok  approval without being signed in
+   ok  approval by a linked browser
+   ok  address of another site
+   ok  same phone browser, a code that was not approved -> "stops at the warning page"
+   ok  the approved code still works
+   ok  ticket used twice
+   ok  after linking, the phone browser is signed out again -> "{\"error\":\"ticket_unknown\"}"
+   ok  the other browser got nothing
+   ok  exactly one new browser -> [1,2]
+PASS 5 What the server sees while linking
+   ok  search works (browser name is found)
+   ok  databases -> {"secretsSearched":9,"bytes":495552}
+   ok  logs -> {"bytes":404837}
+PASS 12 A stranger opens many QR sessions
+   ok  without a limit, someone else's waiting code (information) -> {"opened":250,"refused":0,"result":"The rendezvous session was not found and might have expired"}
+   ok  with a limit at the gateway, it still works -> {"opened":10,"refused":240,"result":"works"}
+FAIL 13 Two people write first at the same moment
+   ok  one after the other: both messages can be read
+   ok  at the same moment: second message can be read
+   NO  at the same moment: first message can be read (known library fault)
+6 of 7 passed; failed: 13
+   [10 s] chats are open
+   [1450 s] 50000 messages sent
+   [1453 s] phone has saved 531 encrypted message keys
+PASS 6 Full history: 50000 messages in 20 chats
+   ok  everything arrived and was read -> {"stored":50012,"missing":0,"wrong":0,"repeated":0}
+   ok  under 5 minutes -> "64.1 s"
+   ok  progress can be shown -> "63 steps"
+   ok  details -> {"message keys":531,"requests":140,"downloaded MB":45.2,"work in ms, added up":{"keys":716,"download":71698,"decrypt":124482,"save":48182},"browser storage MB":42,"peak memory MB":539}
+PASS 7 Chatting while history loads
+   ok  new message appeared before loading finished
+   ok  reply was sent before loading finished
+   ok  reply arrived
+PASS 6s Searching the full history (target 1 second)
+   ok  finds the right message -> {"found":1,"read ms":1744,"search ms":12}
+   ok  common word -> {"found":50000,"read ms":2051,"search ms":3}
+PASS 8 Connection lost and page reloaded midway
+   ok  paused while offline -> {"saved":7900,"retries":4}
+   ok  continued after a reload, not from the start -> {"before reload":20000,"after reload":30012}
+   ok  nothing missing or repeated -> {"stored":50012,"missing":0,"wrong":0,"repeated":0}
+PASS 6b Full history on a slow connection (5 Mbit/s, 100 ms delay)
+   ok  everything arrived and was read
+   ok  under 5 minutes -> "115.7 s"
+PASS 9 Phone off
+   ok  browser sends
+   ok  browser receives
+   ok  works with new chat keys
+   ok  phone catches up when it returns
+PASS 10 Browser limit, list and removal
+   ok  a fifth browser is refused -> {"error":"too_many_browsers"}
+   ok  list shows all four with last activity -> 4
+   ok  another person cannot remove it
+   ok  removed browser is signed out
+   ok  and clears its saved data -> {"databases":[],"local":[]}
+   ok  removed while offline: clears on return -> {"databases":[],"local":[]}
+   ok  a new browser can then be linked
+   ok  one button removes all the rest -> {"removed":3}
+PASS 11 Browser logs itself out
+   ok  session ends
+   ok  saved data is cleared -> {"databases":[],"local":[]}
+   ok  phone no longer lists it
+   ok  phone stays signed in
+   [1803 s] server: whisprr-prototype-synapse-1 249.9MiB / 15.71GiB; whisprr-prototype-postgres-1 334.9MiB / 15.71GiB
+8 of 8 passed

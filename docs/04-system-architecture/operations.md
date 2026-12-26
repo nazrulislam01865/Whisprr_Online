@@ -58,14 +58,17 @@ These averages are assumptions. Delivered signals add further traffic, which **p
 
 ### Server limits
 
-Synapse's normal limits are too low for chat (CR-17). These starting values were used in [PT-01](../06-prototypes/pt-01-encrypted-chat.md). Confirm them in PT-06.
+Synapse's normal limits are too low for chat (CR-17, CR-22), and it does not limit QR codes (CR-20). These starting values were used in [PT-01](../06-prototypes/pt-01-encrypted-chat.md) and [PT-02](../06-prototypes/pt-02-qr-linking.md). Confirm them in PT-06.
 
 | Action | Normal limit | Starting value |
 |---|---|---|
 | Messages per person | 10 at once, then one every 5 seconds | 100 at once, then 5 a second |
 | Invitations per person and per chat | 10 at once, then one every 3 seconds | 300 at once, then 50 a second |
+| New chats per person | 10 at once, then about one a minute | 50 at once, then one a second |
+| QR codes opened from one network address | None | 10 a minute, set at the gateway |
 
 - The invitation value was chosen for testing and is too generous for live use. The Whisprr service must apply its own limits on new contacts and invitations.
+- The QR code limit protects a service that holds only about 100 to 200 open codes for all users. Many mobile users share one address, so a limit that is too low would block real people.
 - Large groups are filled in batches, because each arrival makes every connected app check the new member's devices. PT-06 sets the batch size.
 
 ### Growing
@@ -90,6 +93,8 @@ None of these steps requires changes to installed apps.
 
 Messages waiting on users' phones are sent again automatically after an outage.
 
+**Old key backups:** a daily job deletes copies set aside for more than 30 days (D-28). A copy past its date is never given out, even if the job fails.
+
 **Deleted data in backups:** backups are kept for 30 days, then destroyed. Data deleted from the live system may therefore remain in encrypted backups for up to 30 days more. The privacy policy must say so.
 
 ## Monitoring
@@ -100,6 +105,7 @@ Messages waiting on users' phones are sent again automatically after an outage.
 | Messages | 95% delivery time exceeds 2 seconds, or errors rise |
 | Notifications | Push failures rise |
 | Recovery and linking | Failures exceed normal levels |
+| Old key backups | The daily deletion job fails, or a copy is past its date |
 | Servers and database | Storage above 70%, database copy falls behind, or certificates near expiry |
 | Outside view | Regular test messages between test accounts fail |
 
@@ -123,7 +129,7 @@ Logs are structured, kept for 30 days except network addresses (7 days), and che
 | Unit | Rules, limits and data handling |
 | Contract | App code matches the service API |
 | End to end | US-01 to US-22 main journeys on Android and web together |
-| Encryption | Every device combination, members joining and leaving, lost keys and old app versions. Every release checks that an unsigned device gets no keys and that newcomers cannot read earlier messages |
+| Encryption | Every device combination, members joining and leaving, lost keys and old app versions. Every release, and every Synapse update, checks that an unsigned device gets no keys and that newcomers cannot read earlier messages. It also checks that no message is lost when two people start writing at the same moment (CR-21), that a replaced recovery key opens nothing on the server (CR-24), and that the stand-by device passes scenarios 14 to 21 of PT-03 (CR-27) |
 | Load | 208 deliveries a second, 256-member groups, large histories |
 | Accessibility | Automated checks, TalkBack and keyboard-only use |
 | Recovery | Server failure, restores and poor networks |

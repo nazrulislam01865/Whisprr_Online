@@ -1,7 +1,7 @@
 // A group of 256 people. SIZE=20 gives a quick trial.
 import { sh, wait, scenario, finish } from '../../shared/harness.ts';
 import { HS } from '../../shared/client.ts';
-import { native, signIn, phone, web, roomState, event, phoneNumber, until, close, type Person } from './setup.ts';
+import { native, signIn, phone, web, roomState, event, phoneNumber, until, close, type Person } from '../../shared/setup.ts';
 
 const SIZE = Number(process.env.SIZE ?? 256), t0 = Date.now();
 const log = (m: string) => console.log(`   [${((Date.now() - t0) / 1000).toFixed(0)} s] ${m}`);

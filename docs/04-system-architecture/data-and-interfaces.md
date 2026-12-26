@@ -7,6 +7,8 @@
 | Message text and reaction emoji | Synapse, encrypted | No | Deleted from the chat |
 | Attachments | Object storage, encrypted | No | Their message is deleted |
 | Encrypted key backup | Synapse, encrypted | No | It is replaced or the account is deleted |
+| Locked copy of the old backup and its secrets, set aside when a new phone signs in | Whisprr service, encrypted by the user's devices | No | 30 days, or the recovery key is replaced or turned off, or the account is deleted |
+| Stand-by device and the message keys it collects (CR-27) | Synapse, encrypted by the user's and contacts' devices | No | It is replaced, recovery is turned off, the user starts fresh, or the account is deleted |
 | Chat members, group names and photos, sender, time | Synapse | Yes | The chat no longer exists |
 | Read receipts | Synapse | Yes | The chat no longer exists |
 | Phone number | Whisprr service, encrypted field | Yes, by the service | Account deletion |
@@ -27,6 +29,7 @@ erDiagram
   ACCOUNT ||--|| PRIVACY_SETTINGS : has
   ACCOUNT ||--o{ USERNAME_HISTORY : held
   ACCOUNT ||--o{ LINKED_DEVICE : uses
+  ACCOUNT ||--o{ KEPT_BACKUP : "set aside for"
   ACCOUNT ||--o{ CONTACT : lists
   ACCOUNT ||--o{ BLOCK : sets
   ACCOUNT ||--o{ REPORT : files
@@ -57,6 +60,13 @@ erDiagram
     string session_ref
     string name
     datetime last_active
+  }
+  KEPT_BACKUP {
+    string backup_version
+    string identity_key
+    bytes locked_secrets
+    bytes locked_keys
+    datetime expires
   }
 ```
 
@@ -90,7 +100,8 @@ JSON over HTTPS, versioned under `/v1`, and described in an OpenAPI file from wh
 | `/v1/contacts`, `/v1/contacts/match` | List, add, remove, match, erase matching data |
 | `/v1/blocks`, `/v1/privacy` | Read and change |
 | `/v1/presence` | Report activity, read last seen for allowed people |
-| `/v1/devices` | List, name and remove linked browsers, or remove all at once |
+| `/v1/devices` | Approve a browser with a one-time ticket; list, name and remove linked browsers, or remove all at once |
+| `/v1/recovery` | Get one-time permission to start fresh, read the locked old copy, report that the recovery key was replaced or turned off |
 | `/v1/media/cleanup` | Ask for the user's own deleted attachments to be removed |
 | `/v1/reports` | File a report, view its outcome |
 | `/internal/policy` | Used only by the policy module |

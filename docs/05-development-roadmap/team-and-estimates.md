@@ -2,6 +2,22 @@
 
 These are planning estimates based on judgement, not on past data from this team or quotes. They should be replaced after the prototypes, when real progress can be measured.
 
+## One owner with Claude
+
+The owner builds alone with Claude (D-32). The tables below assumed three engineers and are kept only for comparison.
+
+| What now sets the pace | Why |
+|---|---|
+| The owner's hours each week | Decisions, screen reviews and phone tests need the owner |
+| Real phones, networks and SMS | These tests cannot be done in the cloud |
+| Legal answers, accounts and store checks | Outside anyone's control here |
+| The independent security review | Cannot be done by the owner or Claude |
+| The beta | At least three weeks, whatever the team |
+
+**No total is given yet.** It would be a guess until the phone tests are done, sign-up works, and the owner's weekly hours are known (Q-33).
+
+**Roles that still need another person:** the lawyer, the security reviewer, and a backup for outages and abuse reports.
+
 ## Roles
 
 | Role | Needed for | Assumed |

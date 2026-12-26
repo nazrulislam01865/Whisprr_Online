@@ -1,0 +1,147 @@
+PASS 1 New phone with the correct recovery key
+   ok  old phone is signed out
+   ok  one SMS code
+   ok  old messages are locked before the key is entered -> {"shown":0,"of":6,"present":6}
+   ok  old messages return, same IDs and text -> {"shown":7,"of":7,"present":7}
+   ok  photo returns
+   ok  new messages work both ways
+   ok  phone is signed and saves keys -> {"backup":true,"signed":true,"state":"Enabled"}
+   ok  contact sees no security notice
+   ok  time to accept the key -> "62 ms"
+PASS 3 Wrong key, mistyped key, or no recovery
+   ok  another account's key -> "The MAC check for the secret storage key failed: MAC tag mismatch"
+   ok  one letter wrong -> "The Base58 decoded key has an invalid length, expected 35, got 36"
+   ok  nothing typed -> "The Base58 decoded key has an invalid length, expected 35, got 0"
+   ok  stored data is unchanged
+   ok  messages stay locked -> {"shown":0,"of":6,"present":6}
+   ok  the correct key still works -> {"shown":6,"of":6,"present":6}
+   ok  no recovery set up: clear error -> "The info about the secret key could not have been found in the account data of the user"
+   ok  no recovery set up: can carry on -> {"shown":0,"of":6,"present":6}
+PASS 4 Recovery is interrupted
+   ok  stopped at different moments -> ["5 ms: recovering","20 ms: recovering","40 ms: loading history","70 ms: loading history","110 ms: finished","160 ms: finished","230 ms: finished","320 ms: finished"]
+   ok  then everything returns -> {"shown":6,"of":6,"present":6}
+   ok  connection really was cut -> {"cut":8,"tries":4}
+   ok  after the connection returns, everything is there -> {"shown":6,"of":6,"present":6}
+PASS 5 Replace the recovery key
+   ok  old key worked before (proves the check) -> {"opens":["m.cross_signing.master","m.cross_signing.self_signing","m.cross_signing.user_signing","m.megolm_backup.v1"],"opensKeyCopy":true}
+   ok  old key now opens nothing on the server -> {"opens":[],"opensKeyCopy":false}
+   ok  new key opens everything
+   ok  one key copy left, with a new key
+   ok  browser received the new backup key
+   ok  app refuses the old key -> "The MAC check for the secret storage key failed: MAC tag mismatch"
+   ok  new key restores everything -> {"shown":7,"of":7,"present":7}
+   ok  service forgets the copy set aside for the old key -> {"had":1,"told":{"forgotten":1}}
+   ok  old key with an EARLIER copy of the server data (information) -> {"opens":["m.cross_signing.master","m.cross_signing.self_signing","m.cross_signing.user_signing","m.megolm_backup.v1"],"opensKeyCopy":true}
+   ok  and that does not open the current key copy
+   ok  library's own function: old key afterwards (information) -> {"opens":["m.cross_signing.master","m.cross_signing.self_signing","m.cross_signing.user_signing","m.megolm_backup.v1"],"opensKeyCopy":true}
+PASS 6 Turn recovery off
+   ok  key worked before (proves the check)
+   ok  old key opens nothing on the server -> {"opens":[],"opensKeyCopy":false}
+   ok  its data is gone -> []
+   ok  only a key copy with a new key remains
+   ok  linked browser shows old and new messages -> {"shown":7,"of":7}
+   ok  a newly linked browser loads everything -> {"shown":7,"of":7}
+   ok  recovery can be turned on again -> {"shown":7,"of":7,"present":7}
+   ok  the first key stays refused -> "The MAC check for the secret storage key failed: MAC tag mismatch"
+PASS 7 Key lost, but a browser is linked
+   ok  both screens show the same numbers
+   ok  answering "no" approves nothing -> {"same":true,"done":false}
+   ok  answering "yes" approves the phone
+   ok  old messages return -> {"shown":6,"of":6,"present":6}
+   ok  one SMS code
+   ok  contact sees no security notice
+   ok  a new recovery key works
+   ok  the lost key opens nothing -> {"opens":[],"opensKeyCopy":false}
+PASS 8 Key and all devices lost: start fresh
+   ok  one SMS code
+   ok  same account and chats
+   ok  old messages stay locked -> {"shown":0,"of":6,"present":6}
+   ok  new messages work both ways
+   ok  phone is signed and saves keys -> {"backup":true,"signed":true,"state":"Disabled"}
+   ok  contact sees a security notice -> [{"to":"PinViolation","user":"@usyh3ju9gsbra:whisprr.test"}]
+   ok  browsers left behind are signed out
+   ok  the old key does not open the new copy
+PASS 9 Recovery key found within 30 days
+   ok  copy is still there on day 29
+   ok  another person's key is refused -> "this recovery key does not open the old copy"
+   ok  old messages return next to the new ones -> {"shown":8,"of":8,"present":8}
+   ok  keys restored -> {"keys":3}
+   ok  the next phone gets them all with the new key -> {"shown":8,"of":8,"present":8}
+PASS 10 After 30 days
+   ok  copy existed before
+   ok  copy is deleted from the service -> {"left":0}
+   ok  the old key no longer restores -> "this recovery key does not open the old copy"
+   ok  new messages are unaffected -> {"shown":1,"of":1,"present":1}
+PASS 11 Attacks on starting fresh
+   ok  from a linked browser -> "phone_only"
+   ok  from a phone that signed in earlier -> "sign_in_again"
+   ok  new identity without asking the service -> "the server wants approval: OAuth(OAuthCrossSigningResetInfo { approval_url: Url { scheme: \"http\", cannot_be_a_base: false, username: \"\", password: None, host: S"
+   ok  forget the old copy, before starting fresh -> "not_signed_by_owner"
+   ok  using the permission twice -> "sign_in_again"
+   ok  forget the old copy, after starting fresh -> {"forgotten":0}
+   ok  delete the old copy -> 404
+   ok  open the old copy with another account's key -> "this recovery key does not open the old copy"
+   ok  see another account's copy
+   ok  after all that, the owner gets the history back -> {"shown":6,"of":6,"present":6}
+   ok  and the thief is signed out
+PASS 13 Messages sent while there was no working phone
+   ok  recovery key, contact still on a chat key the old phone had saved (information) -> {"phone lost":true,"signed in, key not entered yet":false,"the moment recovery finished":true,"afterwards":true}
+   ok  recovery key, contact has a new chat key (information) -> {"phone lost":false,"signed in, key not entered yet":false,"the moment recovery finished":true,"afterwards":true}
+   ok  the same, with a linked browser (information) -> {"phone lost":true,"signed in, key not entered yet":true,"the moment recovery finished":true,"afterwards":true}
+   ok  started fresh (information) -> {"phone lost":false,"signed in, key not entered yet":false,"the moment recovery finished":false,"afterwards":true}
+   ok  messages sent afterwards can be read
+PASS 12 What the server sees
+   ok  search works (user ID is found)
+   ok  databases and the copies set aside -> {"secretsSearched":174,"bytes":1764697}
+   ok  logs -> {"bytes":1799743}
+
+12 of 12 passed
+PASS 2 Large history: 10000 messages in 20 chats
+   ok  every message returned with the right text -> {"expected":10040,"got":10040,"wrong":0}
+   ok  time to accept the key -> "68 ms"
+   ok  time to load everything -> "6622 ms"
+   ok  chat keys in the copy -> 982
+   ok  time to write the test messages -> "274 s"
+
+1 of 1 passed
+PASS 14 Messages sent while the phone was lost
+   ok  without a stand-by device they stay locked (proves the check) -> {"shown":6,"of":9,"present":9}
+   ok  locked before the key is entered -> {"shown":0,"of":4,"present":4}
+   ok  with one, all are readable -> {"shown":9,"of":9,"present":9}
+   ok  keys collected -> {"keys":4,"ms":66}
+PASS 15 Messages sent between signing in and entering the key
+   ok  without a stand-by device it stays locked (proves the check)
+   ok  with one, it is readable -> {"shown":1,"of":1,"present":1}
+PASS 16 A second lost phone
+   ok  a new stand-by device was made
+   ok  it works again -> {"shown":7,"of":7,"present":7,"keys":1,"ms":138}
+   ok  collected keys are saved in the key copy -> {"shown":7,"of":7,"present":7}
+PASS 18 Replace the key, turn recovery off, start fresh
+   ok  key opens the device before (proves the check) -> {"opens":5,"opensStandby":true}
+   ok  old key opens nothing after replacing -> {"opens":0,"opensStandby":false}
+   ok  old key with an earlier copy does not open the new device
+   ok  old key with an earlier copy of everything (information) -> {"opens":5,"opensStandby":true}
+   ok  new key works, and collects messages -> {"shown":1,"of":1,"present":1}
+   ok  turning off removes it
+   ok  starting fresh removes it -> {"opens":0,"opensStandby":false}
+PASS 19 Side effects
+   ok  it survives the login server's sign-out
+   ok  it is signed by its owner
+   ok  contact sees no security notice
+   ok  not listed as a linked browser
+   ok  shown in the standard device list (information) -> true
+   ok  an unsigned replacement gets no keys -> {"sent":0,"forged":200}
+   ok  but someone with only the SMS code can replace the real one (information) -> true
+PASS 21 Every contact learns of the stand-by device
+   ok  server alone: messages readable (information) -> {"shown":6,"of":10,"present":10}
+   ok  when the phone makes contacts look again: all readable -> {"shown":10,"of":10,"present":10}
+PASS 17 Many messages while away
+   ok  stopped while reading -> ["30 ms: reading","80 ms: reading","150 ms: reading"]
+   ok  every message is readable -> {"shown":2000,"of":2000,"present":2000}
+   ok  time to read the stand-by device -> {"keys":420,"ms":600}
+PASS 20 What the server sees
+   ok  search works (user ID and stand-by data are found)
+   ok  databases -> {"secretsSearched":157}
+   ok  logs
+
+8 of 8 passed
