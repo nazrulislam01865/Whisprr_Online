@@ -91,6 +91,7 @@ Each prototype ends with a short written result. Also choose the push gateway, a
 - No known bug loses messages or weakens privacy.
 - The apps use an encryption library version without the fault found in PT-02 (R-27).
 - A replaced recovery key opens nothing on the server, tested directly against its data (CR-24).
+- The stand-by device passes its tests, including long absences and large groups, and can be switched off without other effects (CR-27).
 
 New features stop here.
 

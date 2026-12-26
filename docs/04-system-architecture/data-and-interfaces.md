@@ -8,6 +8,7 @@
 | Attachments | Object storage, encrypted | No | Their message is deleted |
 | Encrypted key backup | Synapse, encrypted | No | It is replaced or the account is deleted |
 | Locked copy of the old backup and its secrets, set aside when a new phone signs in | Whisprr service, encrypted by the user's devices | No | 30 days, or the recovery key is replaced or turned off, or the account is deleted |
+| Stand-by device and the message keys it collects (CR-27) | Synapse, encrypted by the user's and contacts' devices | No | It is replaced, recovery is turned off, the user starts fresh, or the account is deleted |
 | Chat members, group names and photos, sender, time | Synapse | Yes | The chat no longer exists |
 | Read receipts | Synapse | Yes | The chat no longer exists |
 | Phone number | Whisprr service, encrypted field | Yes, by the service | Account deletion |

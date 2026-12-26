@@ -129,7 +129,7 @@ Logs are structured, kept for 30 days except network addresses (7 days), and che
 | Unit | Rules, limits and data handling |
 | Contract | App code matches the service API |
 | End to end | US-01 to US-22 main journeys on Android and web together |
-| Encryption | Every device combination, members joining and leaving, lost keys and old app versions. Every release checks that an unsigned device gets no keys and that newcomers cannot read earlier messages. It also checks that no message is lost when two people start writing at the same moment (CR-21), and that a replaced recovery key opens nothing on the server (CR-24) |
+| Encryption | Every device combination, members joining and leaving, lost keys and old app versions. Every release, and every Synapse update, checks that an unsigned device gets no keys and that newcomers cannot read earlier messages. It also checks that no message is lost when two people start writing at the same moment (CR-21), that a replaced recovery key opens nothing on the server (CR-24), and that the stand-by device passes scenarios 14 to 21 of PT-03 (CR-27) |
 | Load | 208 deliveries a second, 256-member groups, large histories |
 | Accessibility | Automated checks, TalkBack and keyboard-only use |
 | Recovery | Server failure, restores and poor networks |

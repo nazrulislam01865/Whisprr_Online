@@ -25,6 +25,7 @@
 | Unknown app imitates Whisprr Online | Only Whisprr Online's own apps may register with the authentication service | Fake apps can still ask people for their codes |
 | Server copy of message keys is stolen | Encrypted with a key held only by the user's devices and, if recovery is on, opened by the recovery key | Its size and the number of keys are visible |
 | Recovery key is stolen | Key alone is not enough; the account is needed too | Both together open the full history. Replacing the key stops this, but the old key still opens a copy of the server's data stolen earlier, including the identity keys |
+| Someone who has only the SMS code replaces or deletes the stand-by device | It must be signed by its owner, so an unsigned replacement gets no keys and nothing can be read | Messages sent while no phone worked may stay locked |
 | Whisprr service is misused to reach encrypted account data | To set the old backup aside, it opens a session of its own for a moment, only during an SMS sign-in. Each use is recorded and ended at once | It cannot read messages, but a compromised service could act on accounts. The security review must cover this |
 | Bulk checking of phone numbers or usernames | Limits by account and network, exact matching only, no lists of similar names | Slow, small-scale checking (R-13) |
 | SMS fraud | Limits by number, network and country; daily spending cap | Some cost before limits apply |

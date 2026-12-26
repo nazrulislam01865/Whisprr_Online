@@ -20,7 +20,7 @@ Whisprr Online is a private chat application for Android and the web. This folde
 |---|---|
 | [PT-01 Encrypted chat](06-prototypes/pt-01-encrypted-chat.md) | Library part passed; Android part not yet tested |
 | [PT-02 QR linking and history](06-prototypes/pt-02-qr-linking.md) | Library part passed, with one library fault to fix before launch; Android part not yet tested |
-| [PT-03 Recovery](06-prototypes/pt-03-recovery.md) | Library part passed; stand-by device works and awaits the owner's decision; Android part not yet tested |
+| [PT-03 Recovery](06-prototypes/pt-03-recovery.md) | Library part passed; stand-by device works and is accepted; Android part not yet tested |
 | [PT-04 Phone login](06-prototypes/pt-04-phone-login.md) | Server part passed; Android part not yet tested |
 
 ## Decision log
@@ -57,6 +57,7 @@ Whisprr Online is a private chat application for Android and the web. This folde
 | D-28 | 2026-12-26 | When someone starts fresh on a new phone, the old locked copy of their message keys is kept for 30 days. The recovery key can restore it during that time. | Owner |
 | D-29 | 2026-12-26 | The server, web and library part of prototype PT-03 may start before checkpoint GT-1, on the same terms as D-20. | Owner |
 | D-30 | 2026-12-26 | The design changes from the recovery prototype, CR-24 to CR-26, are accepted. The stand-by device is tested first and decided later. | Owner |
+| D-31 | 2026-12-26 | The stand-by device (CR-27) is added to the design for people who turn recovery on, behind a switch so it can be turned off. | Owner |
 
 ## Working rules
 

@@ -40,7 +40,7 @@ The lock in ADR-16 needs two hooks: `user_may_create_room` refuses a new chat wi
 
 ## Requirement changes
 
-The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-12-26 (D-21), and CR-15 to CR-26 on the same day (D-24, D-25, D-27, D-28, D-30). The documents have been updated.
+The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-12-26 (D-21), and CR-15 to CR-27 on the same day (D-24, D-25, D-27, D-28, D-30, D-31). The documents have been updated.
 
 | ID | Affects | Change |
 |---|---|---|
@@ -61,7 +61,8 @@ The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-1
 | CR-23 | FR-BAK-05, start fresh | Keep the old locked key backup for 30 days after someone starts fresh, instead of deleting it at once. Confirmed in PT-03 |
 | CR-24 | FR-BAK-07, FR-BAK-08 | Replace or turn off the recovery key with our own steps, because the library's function leaves the old key working. Test the direct attack with an old key in every release |
 | CR-25 | Whisprr service, data kept | The service sets the locked copy aside before a new phone is signed in, deletes it after 30 days, and gives a one-time permission to start fresh |
-| CR-26 | FR-BAK-05, US-02 | Ask for the recovery key straight after the SMS code, warn about messages that may stay locked, and suggest linking a browser. Test Matrix's stand-by device before deciding whether to add it |
+| CR-26 | FR-BAK-05, US-02 | Ask for the recovery key straight after the SMS code, warn about messages that may stay locked, and suggest linking a browser. The stand-by device was tested first, then added by CR-27 |
+| CR-27 | FR-BAK-05, US-02, operations | Add the stand-by device for people who turn recovery on, using our own steps and behind a switch. Test it in every release, and report the server fault to Synapse's developers |
 
 ## Risks added
 
@@ -72,7 +73,7 @@ The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-1
 | R-19 | Medium | Medium | False reports use invented message text | Tell reviewers the text is unproven; look for repeated reports; offer appeals |
 | R-20 | High | High | Too few people to operate, support and moderate the service | Name owners for operations, security and safety before launch |
 | R-27 | Medium | High | A fault in the Matrix encryption library permanently loses the first message when two people start writing at the same moment (PT-02) | Report it and launch only with a fixed version. Fallback: maintain our own corrected copy, after a security review |
-| R-28 | High | Medium | Messages sent while someone has no working phone stay locked for good, even with the recovery key (PT-03) | Warn the user and suggest linking a browser. Possible answer: a stand-by device, which worked in PT-03 and awaits a decision |
+| R-28 | High | Medium | Messages sent while someone has no working phone stay locked for good, even with the recovery key (PT-03) | With recovery on, the stand-by device prevents this (CR-27). It is experimental, so the app also warns the user and suggests linking a browser. People without recovery or a browser remain exposed |
 
 ## Questions
 

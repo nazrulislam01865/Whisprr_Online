@@ -44,6 +44,7 @@ After that, consider limiting web history to a recent period (R-01). This would 
 | Q-30 | May the small policy module be published as open source? | Stage 2 | Its licence |
 | Q-32 | Must the custom login pages also be published as open source? | Stage 2 | Their licence |
 | CR-21 | Post the [library fault report](../06-prototypes/library-fault-report.md) to its developers | Stage 1 | Launch, until a fixed version exists |
+| CR-27 | Post the [server fault report](../06-prototypes/server-fault-report.md) to Synapse's developers | Stage 1 | Nothing, because our app works around it |
 
 **About Q-30 and Q-32:** the module runs inside Synapse, which uses the AGPL licence, so it may have to follow the same terms. The safest plan is to keep the module small, put no secrets in it and publish it. The same applies to the three login pages, which run inside the authentication service. The lawyer should confirm this. The apps and Whisprr service are separate programs, which the lawyer should also confirm.
 

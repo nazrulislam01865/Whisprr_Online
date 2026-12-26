@@ -103,11 +103,20 @@ The server stores the file but never sees its name, type or key. Synapse enforce
 
 | Situation | Result |
 |---|---|
-| Has the recovery key | Full history returns, except for the gap below |
+| Has the recovery key | Full history returns. Messages sent while no phone worked normally return too, as explained below |
 | Lost the key, but has a linked browser | Both screens show the same three numbers. After the user confirms them, the browser passes on the keys and a new recovery key is made |
 | Lost the key and all devices | Account, contacts and groups return. Old messages cannot be opened |
 
-**Messages sent while no phone works** may stay locked for good, even with the recovery key, because no device was there to receive their keys. A linked browser prevents this. The app explains it during recovery, and suggests linking a browser when recovery is turned on (CR-26).
+**Messages sent while no phone works** may stay locked for good, even with the recovery key, because no device was there to receive their keys. A linked browser prevents this, and so does the stand-by device below. The app still explains the risk during recovery, and suggests linking a browser when recovery is turned on (CR-26).
+
+**Stand-by device** (CR-27): a locked, sleeping device on the server that collects message keys while no phone works. Only people who turn recovery on have one.
+
+1. **Turning recovery on** creates it. The recovery key can open it.
+2. **The phone then renames itself**, which makes contacts' apps look at the account's devices again. Without this step, some contacts never use the stand-by device, because of a fault in Synapse.
+3. **Recovering** reads the collected keys first, saves them in the key backup, and only then makes a new stand-by device. The library's ready-made function must not be used, because it can replace the device after a failed read and destroy the keys.
+4. **Replacing the recovery key** makes a new one. **Turning recovery off** or **starting fresh** deletes it, so keys it had collected are not in the 30-day copy.
+
+The feature is experimental, so a switch can turn it off. Messages from the gap then stay locked, as they would without it, and nothing else changes.
 
 **Starting fresh** (the last case) keeps the old backup, still locked, for 30 days (D-28):
 

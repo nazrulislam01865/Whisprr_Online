@@ -1,6 +1,6 @@
 # PT-03 result: recovery on a new phone
 
-**Library part: passed, with our own steps in several places. The stand-by device closes the one gap found, and its use is for the owner to decide.** 26 December 2026 · [Test code](../../prototypes/pt-03-recovery/README.md) · [Full output](pt-03-output.txt)
+**Library part: passed, with our own steps in several places. The stand-by device closes the one gap found, and is now part of the design.** 26 December 2026 · [Test code](../../prototypes/pt-03-recovery/README.md) · [Full output](pt-03-output.txt)
 
 With the recovery key, or with a linked browser, messages and photos return on a new phone. Starting fresh works with one SMS code, and the old locked copy can be restored for 30 days.
 
@@ -81,19 +81,14 @@ If the feature breaks or is removed, the product returns to today's situation: m
 
 ## Design changes
 
-The owner accepted these on 2026-12-26 (D-30), and the architecture has been updated.
+The owner accepted these on 2026-12-26 (D-30, D-31), and the architecture has been updated.
 
 | ID | Affects | Change |
 |---|---|---|
 | CR-24 | [Key flows](../04-system-architecture/key-flows.md#turn-on-recovery-and-recover), FR-BAK-07 and FR-BAK-08 | Use our own steps to replace the key or turn it off: change the backup key, delete everything the old key opens, and clear copies set aside. Keep the direct attack from scenario 5 as a release test |
 | CR-25 | Whisprr service, [security](../04-system-architecture/security-and-privacy.md), data kept | The Whisprr service sets the locked copy aside before a new phone is signed in, deletes it after 30 days, and gives a one-time permission to start fresh |
 | CR-26 | FR-BAK-05, recovery screens | Ask for the recovery key straight after the SMS code, and explain that messages sent in between may stay locked. Suggest linking a browser as a safeguard. Test the stand-by device before deciding whether to add it |
-
-**Proposed, needs the owner's approval:**
-
-| ID | Affects | Change |
-|---|---|---|
-| CR-27 | FR-BAK-05, R-28, operations | Add the stand-by device for people who turn recovery on, using our own steps. Keep the warning and the linked-browser advice as a fallback. Put it behind a switch so it can be turned off, run scenarios 14 to 21 in every release, and report the server fault to Synapse's developers |
+| CR-27 | FR-BAK-05, R-28, operations | Add the stand-by device for people who turn recovery on, using our own steps. Keep the warning and the linked-browser advice as a fallback. Put it behind a switch so it can be turned off, run scenarios 14 to 21 in every release, and [report the server fault](server-fault-report.md) to Synapse's developers |
 
 For CR-25, the service needs brief access to the account's encrypted data at sign-in. It cannot read messages, but that access is powerful and should be part of the security review.
 
