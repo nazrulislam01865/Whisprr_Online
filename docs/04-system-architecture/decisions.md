@@ -20,6 +20,7 @@
 | ADR-14 | Replace two authentication service pages so that login needs no tap | Removes the extra tap and prevents a leftover session opening the wrong account (PT-04) | Standard page, or a hosted sign-in page |
 | ADR-15 | Tie each login ticket to the app's own request | A stolen ticket is useless | A ticket anyone could use |
 | ADR-16 | Set chat history to `joined` in every chat, and lock the history and encryption settings | With Matrix's usual setting, apps give newcomers the keys to earlier messages (PT-01) | Matrix's usual `shared` setting |
+| ADR-17 | Give every account an encrypted key backup | Linked browsers need it for full history, even when recovery was skipped | A backup only when recovery is on |
 
 ### Hooks used in Synapse
 
@@ -37,7 +38,7 @@ The lock in ADR-16 needs two hooks: `user_may_create_room` refuses a new chat wi
 
 ## Requirement changes
 
-The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-12-26 (D-21), and CR-15 to CR-17 on the same day (D-24). The documents have been updated.
+The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-12-26 (D-21), and CR-15 to CR-18 on the same day (D-24, D-25). The documents have been updated.
 
 | ID | Affects | Change |
 |---|---|---|
@@ -50,6 +51,7 @@ The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-1
 | CR-15 | FR-GRP-09 | Every chat is created with history set to `joined`. The policy module refuses chats created without these settings, and later changes to the history or encryption settings |
 | CR-16 | ADR-10 | Both apps send only to signed devices and hide messages from unsigned ones, with an automated test in every release |
 | CR-17 | Operations | Raise the message and invitation limits to suit chat, and add people to large groups in batches |
+| CR-18 | FR-BAK-01, FR-BAK-03, FR-BAK-08 | Always keep an encrypted copy of message keys. Turning recovery off stops the recovery key, not the copy |
 
 ## Risks added
 

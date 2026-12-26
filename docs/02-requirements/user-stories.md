@@ -229,7 +229,7 @@ As a user, I want a recovery key, so that losing my phone does not mean losing m
 - Given I turn on recovery, then I must save the key and show that I have it before finishing.
 - Given recovery stops working, then I am told and shown what to do.
 - Given I replace the key, then the old one no longer works.
-- Given I turn recovery off, then the stored keys are deleted from the server.
+- Given I turn recovery off, then the recovery key no longer works, and my linked browsers still show my messages.
 
 ## Settings
 

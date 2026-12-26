@@ -22,6 +22,7 @@
 | Phone is stolen while unlocked | Screen lock before linking a browser or showing security settings; remote sign-out by registering on a new phone | Visible messages can be read |
 | Malicious QR code | Clear confirmation screen, short expiry, notice of every new link | A user can still be tricked into approving |
 | Unknown app imitates Whisprr Online | Only Whisprr Online's own apps may register with the authentication service | Fake apps can still ask people for their codes |
+| Server copy of message keys is stolen | Encrypted with a key held only by the user's devices and, if recovery is on, opened by the recovery key | Its size and the number of keys are visible |
 | Recovery key is stolen | Key alone is not enough; the account is needed too | Both together open the full history |
 | Bulk checking of phone numbers or usernames | Limits by account and network, exact matching only, no lists of similar names | Slow, small-scale checking (R-13) |
 | SMS fraud | Limits by number, network and country; daily spending cap | Some cost before limits apply |
@@ -35,6 +36,7 @@
 | Device keys | Each device | Identify the device and receive messages |
 | Identity keys | User's devices; an encrypted copy on the server | Sign the user's own devices |
 | Chat keys | Devices in the chat; encrypted copies in the backup | Encrypt messages |
+| Backup key | User's devices only | Open the encrypted copies of chat keys |
 | Recovery key | The user only | Open the backup and identity copy |
 | Phone field and lookup keys | Server secret store, separate from the database | Protect stored phone numbers |
 | Service secrets | Server secret store | Connect services; changed regularly |

@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Message text and reaction emoji | Synapse, encrypted | No | Deleted from the chat |
 | Attachments | Object storage, encrypted | No | Their message is deleted |
-| Encrypted key backup | Synapse, encrypted | No | Recovery is turned off or the account is deleted |
+| Encrypted key backup | Synapse, encrypted | No | It is replaced or the account is deleted |
 | Chat members, group names and photos, sender, time | Synapse | Yes | The chat no longer exists |
 | Read receipts | Synapse | Yes | The chat no longer exists |
 | Phone number | Whisprr service, encrypted field | Yes, by the service | Account deletion |

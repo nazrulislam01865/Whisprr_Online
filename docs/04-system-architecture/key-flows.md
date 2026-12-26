@@ -83,7 +83,11 @@ The Devices module refuses a fifth browser and unlinks browsers unused for 30 da
 
 ## Turn on recovery, and recover
 
-**Turning on:** the app generates a recovery key, shows it, offers to save it to a password manager or a file, and asks the user to confirm part of it. New message keys are then encrypted and backed up automatically.
+**Turning on:** the app generates a recovery key, shows it, offers to save it to a password manager or a file, and asks the user to confirm part of it. The recovery key can then open the encrypted key backup.
+
+**Key backup:** every account has one from the start, even without recovery (D-25). Its key is held by the user's own devices and passed to a browser when it is linked. The server cannot open it.
+
+**Turning off:** the data that lets the recovery key open the backup is deleted, and the backup key is changed so that an old recovery key is useless. The backup itself stays for linked browsers.
 
 **Recovering:** after signing in on a new phone, the user enters the recovery key. The app unlocks the backup and loads history as a browser does.
 
@@ -93,7 +97,7 @@ The Devices module refuses a fifth browser and unlinks browsers unused for 30 da
 | Lost the key, but has a linked browser | The browser can approve the phone and pass on the keys, then a new recovery key is made. **Prototype PT-03** |
 | Lost the key and all devices | Account, contacts and groups return. Old messages cannot be opened |
 
-In the last case the encryption identity is reset, and contacts see a security notice.
+In the last case the old key backup is deleted, a new one is started, the encryption identity is reset, and contacts see a security notice.
 
 ## Contact someone new
 
