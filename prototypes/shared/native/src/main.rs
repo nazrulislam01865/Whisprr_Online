@@ -11,14 +11,17 @@ use matrix_sdk::{
     attachment::AttachmentConfig,
     authentication::{matrix::MatrixSession, oauth::qrcode::{ContinuationMessageSender, GrantLoginProgress, QrCodeData, QrProgress}},
     config::SyncSettings,
-    encryption::{BackupDownloadStrategy, EncryptionSettings},
+    encryption::{BackupDownloadStrategy, EncryptionSettings, verification::SasVerification},
     event_handler::RawEvent,
     media::{MediaFormat, MediaRequestParameters},
     room::MessagesOptions,
     ruma::{
         OwnedEventId, OwnedRoomId, RoomId, UserId,
-        api::client::room::create_room,
+        api::client::{backup::get_backup_keys, room::create_room},
         events::{
+            EventContentFromType, GlobalAccountDataEventType,
+            secret::request::SecretName,
+            secret_storage::{key::SecretStorageKeyEventContent, secret::AesHmacSha2EncryptedData},
             AnyMessageLikeEventContent, AnySyncMessageLikeEvent, AnySyncTimelineEvent,
             room::{
                 encrypted::OriginalSyncRoomEncryptedEvent,
@@ -28,14 +31,17 @@ use matrix_sdk::{
         serde::Raw,
     },
 };
-use matrix_sdk_base::crypto::{CollectStrategy, DecryptionSettings, TrustRequirement};
+use matrix_sdk_base::crypto::{
+    CollectStrategy, DecryptionSettings, TrustRequirement, encrypt_room_key_export,
+    olm::ExportedRoomKey, secret_storage::SecretStorageKey, store::types::BackupDecryptionKey,
+};
 use serde_json::{Value, json};
 use tokio::{io::{AsyncBufReadExt, BufReader}, sync::{RwLock, watch}, task::JoinHandle};
 
 /// One received message. `body` is empty until it can be decrypted.
 #[derive(Clone)]
 struct Entry { room: OwnedRoomId, id: OwnedEventId, sender: String, at: u64, raw: Value, body: Option<String>, media: Option<MediaRequestParameters> }
-struct User { client: Client, seen: Arc<Mutex<Vec<Entry>>>, sync: Mutex<JoinHandle<()>>, link: Mutex<Option<watch::Receiver<Link>>> }
+struct User { client: Client, seen: Arc<Mutex<Vec<Entry>>>, sync: Mutex<JoinHandle<()>>, link: Mutex<Option<watch::Receiver<Link>>>, sas: Mutex<Option<SasVerification>> }
 /// How far linking a browser has got.
 #[derive(Clone, Default)]
 struct Link { check: Option<String>, uri: Option<String>, go_on: Option<ContinuationMessageSender>, end: Option<Result<(), String>> }
@@ -101,12 +107,16 @@ async fn start(c: &Value) -> Result<User> {
     let settings = SyncSettings::default().timeout(Duration::from_secs(20));
     client.sync_once(settings.clone().timeout(Duration::ZERO)).await?;
     let sync = Mutex::new(keep_syncing(&client, 20));
-    Ok(User { client, seen, sync, link: Default::default() })
+    Ok(User { client, seen, sync, link: Default::default(), sas: Default::default() })
 }
 
 fn keep_syncing(client: &Client, seconds: u64) -> JoinHandle<()> {
     let (c, settings) = (client.clone(), SyncSettings::default().timeout(Duration::from_secs(seconds)));
-    tokio::spawn(async move { loop { if let Err(e) = c.sync(settings.clone()).await { eprintln!("sync: {e}"); tokio::time::sleep(Duration::from_secs(1)).await; } } })
+    tokio::spawn(async move { loop { if let Err(e) = c.sync(settings.clone()).await {
+        // A phone that has been signed out stops asking.
+        if e.client_api_error_kind().is_some_and(|k| matches!(k, matrix_sdk::ruma::api::error::ErrorKind::UnknownToken { .. })) { return }
+        eprintln!("sync: {e}"); tokio::time::sleep(Duration::from_secs(1)).await;
+    } } })
 }
 
 /// Tries again on messages whose key arrived after the message did.
@@ -119,6 +129,47 @@ async fn retry(u: &User) {
             if let Some(x) = u.seen.lock().unwrap().iter_mut().find(|x| x.id == e.id) { x.body = body; x.media = media; x.at = now(); }
         }
     }
+}
+
+// ---- Recovery ----
+const SECRETS: [&str; 4] = ["m.cross_signing.master", "m.cross_signing.self_signing", "m.cross_signing.user_signing", "m.megolm_backup.v1"];
+
+async fn account_data(client: &Client, kind: &str) -> Result<Value> {
+    Ok(match client.account().fetch_account_data(GlobalAccountDataEventType::from(kind)).await? { Some(r) => serde_json::from_str(r.json().get())?, None => Value::Null })
+}
+async fn set_account_data(client: &Client, kind: &str, v: Value) -> Result<()> {
+    client.account().set_account_data_raw(GlobalAccountDataEventType::from(kind), Raw::from_json(serde_json::value::to_raw_value(&v)?)).await?;
+    Ok(())
+}
+/// Opens stored secrets with a typed recovery key, without the library's own checks. `None` if the key does not fit.
+fn open_with(key: &str, id: &str, about: &Value) -> Option<SecretStorageKey> {
+    let about = SecretStorageKeyEventContent::from_parts(&format!("m.secret_storage.key.{id}"), &serde_json::value::to_raw_value(about).ok()?).ok()?;
+    SecretStorageKey::from_account_data(key, about).ok()
+}
+fn unlock(k: &SecretStorageKey, id: &str, name: &str, secret: &Value) -> Option<String> {
+    let data: AesHmacSha2EncryptedData = serde_json::from_value(secret["encrypted"][id].clone()).ok()?;
+    String::from_utf8(k.decrypt(&data.try_into().ok()?, &SecretName::from(name)).ok()?).ok()
+}
+/// Changes the backup key, so that nothing saved under the old one can open later messages.
+async fn new_backup(client: &Client) -> Result<Option<String>> {
+    let old = client.send(matrix_sdk::ruma::api::client::backup::get_latest_backup_info::v3::Request::new()).await.ok().map(|r| r.version);
+    // The new copy must hold every key, so fetch the ones this phone has not needed yet.
+    for r in client.joined_rooms() { client.encryption().backups().download_room_keys_for_room(r.room_id()).await?; }
+    client.encryption().backups().create().await?;
+    client.encryption().backups().wait_for_steady_state().await?;
+    Ok(old)
+}
+/// Empties everything a recovery key could open. The library leaves some of it behind.
+async fn clear_secrets(client: &Client) -> Result<()> {
+    let old = account_data(client, "m.secret_storage.default_key").await?["key"].as_str().map(str::to_owned);
+    set_account_data(client, "m.secret_storage.default_key", json!({})).await?;
+    for s in SECRETS { set_account_data(client, s, json!({})).await?; }
+    if let Some(o) = old { set_account_data(client, &format!("m.secret_storage.key.{o}"), json!({})).await?; }
+    Ok(())
+}
+async fn delete_backup(client: &Client, version: Option<String>) -> Result<()> {
+    if let Some(v) = version { client.send(matrix_sdk::ruma::api::client::backup::delete_backup_version::v3::Request::new(v)).await?; }
+    Ok(())
 }
 
 async fn run(users: Users, c: Value) -> Result<Value> {
@@ -265,6 +316,133 @@ async fn run(users: Users, c: Value) -> Result<Value> {
                 ids.push(room.send(content).await?.response.event_id);
             }
             json!({ "events": ids })
+        }
+        "recover" => { u.client.encryption().recovery().recover(text(&c, "key")?).await?; json!({}) }
+        "recovery_state" => {
+            let own = u.client.encryption().get_own_device().await?;
+            json!({ "state": format!("{:?}", u.client.encryption().recovery().state()), "backup": u.client.encryption().backups().are_enabled().await, "signed": own.is_some_and(|d| d.is_cross_signed_by_owner()) })
+        }
+        // Loads every chat from the server, newest first. Safe to repeat after an interruption.
+        "load_history" => {
+            let (t, mut found) = (Instant::now(), 0);
+            for r in u.client.joined_rooms() {
+                u.client.encryption().backups().download_room_keys_for_room(r.room_id()).await?;
+                let mut from = None;
+                loop {
+                    let mut o = MessagesOptions::backward().from(from.as_deref()); o.limit = 500u32.into();
+                    let page = r.messages(o).await?;
+                    let known: HashMap<OwnedEventId, usize> = u.seen.lock().unwrap().iter().enumerate().map(|(i, e)| (e.id.clone(), i)).collect();
+                    for e in &page.chunk {
+                        let v: Value = serde_json::from_str(e.raw().json().get())?;
+                        if v["type"] != "m.room.message" && v["type"] != "m.room.encrypted" { continue }
+                        let (Some(id), Some(sender)) = (e.event_id(), v["sender"].as_str()) else { continue };
+                        let (body, media) = read_content(&v);
+                        let mut s = u.seen.lock().unwrap();
+                        match known.get(&*id).and_then(|i| s.get_mut(*i)) {
+                            Some(x) => if x.body.is_none() { x.body = body; x.media = media },
+                            None => s.push(Entry { room: r.room_id().to_owned(), id: id.to_owned(), sender: sender.into(), at: now(), raw: v.clone(), body, media }),
+                        }
+                        found += 1;
+                    }
+                    match page.end { Some(e) if !page.chunk.is_empty() => from = Some(e), _ => break }
+                }
+            }
+            json!({ "found": found, "ms": t.elapsed().as_millis() as u64 })
+        }
+        // The library's own way of replacing the key, for comparison.
+        "library_replace_key" => json!({ "key": u.client.encryption().recovery().reset_key().await? }),
+        "replace_key" => {
+            let old_id = account_data(&u.client, "m.secret_storage.default_key").await?["key"].as_str().map(str::to_owned);
+            let old_version = new_backup(&u.client).await?;
+            let key = u.client.encryption().recovery().reset_key().await?; // also stores the new backup key
+            let id = account_data(&u.client, "m.secret_storage.default_key").await?["key"].as_str().context("key id")?.to_owned();
+            // The library leaves the old entries in place, and the old key would still open them.
+            for s in SECRETS { let v = account_data(&u.client, s).await?; set_account_data(&u.client, s, json!({ "encrypted": { &id: v["encrypted"][&id] } })).await?; }
+            if let Some(o) = old_id { set_account_data(&u.client, &format!("m.secret_storage.key.{o}"), json!({})).await?; }
+            delete_backup(&u.client, old_version).await?;
+            json!({ "key": key })
+        }
+        "turn_off" => {
+            clear_secrets(&u.client).await?;
+            let old_version = new_backup(&u.client).await?;
+            delete_backup(&u.client, old_version).await?;
+            json!({})
+        }
+        // The Whisprr service has already set the old copy aside, so the old secrets can go.
+        "start_fresh" => {
+            let old = account_data(&u.client, "m.secret_storage.default_key").await?["key"].clone();
+            if let Some(h) = u.client.encryption().recovery().reset_identity().await? { bail!("the server wants approval: {:?}", h.auth_type()) }
+            if !u.client.encryption().backups().are_enabled().await { u.client.encryption().recovery().enable_backup().await?; }
+            clear_secrets(&u.client).await?;
+            if let Some(o) = old.as_str() { set_account_data(&u.client, &format!("m.secret_storage.key.{o}"), json!({})).await?; }
+            json!({})
+        }
+        // Opens a copy kept by the Whisprr service, and adds its keys to this phone.
+        "restore_old" => {
+            let mut keys = vec![];
+            let mut fits = 0;
+            for copy in c["copies"].as_array().context("copies")? {
+                let id = text(copy, "keyId")?;
+                let Some(k) = open_with(text(&c, "key")?, id, &copy["key"]) else { continue };
+                let Some(b) = unlock(&k, id, "m.megolm_backup.v1", &copy["secret"]) else { continue };
+                fits += 1;
+                let b = BackupDecryptionKey::from_base64(&b)?;
+                let all: get_backup_keys::v3::Response = get_backup_keys::v3::Response::new(serde_json::from_value(copy["rooms"].clone())?);
+                for (room, r) in all.rooms { for (session, k) in r.sessions {
+                    if let Ok(x) = b.decrypt_session_data(k.deserialize()?.session_data) { keys.push(ExportedRoomKey::from_backed_up_room_key(room.clone(), session, x)); }
+                }}
+            }
+            if fits == 0 { bail!("this recovery key does not open the old copy") }
+            // The library's public way in is an encrypted file.
+            let file = std::env::temp_dir().join(format!("restore-{}-{}", std::process::id(), now()));
+            std::fs::write(&file, encrypt_room_key_export(&keys, "throwaway", 1000)?)?;
+            let r = u.client.encryption().import_room_keys(file.clone(), "throwaway").await;
+            std::fs::remove_file(&file)?;
+            json!({ "keys": r?.imported_count })
+        }
+        // An attacker with a recovery key and a copy of the server's data: which secrets open?
+        "try_key" => {
+            let (key, data) = (text(&c, "key")?, c["data"].as_object().context("data")?);
+            let (mut opens, mut backup) = (vec![], vec![]);
+            for (kind, about) in data {
+                let Some(id) = kind.strip_prefix("m.secret_storage.key.") else { continue };
+                let Some(k) = open_with(key, id, about) else { continue };
+                for s in SECRETS { if let Some(v) = unlock(&k, id, s, &data.get(s).cloned().unwrap_or_default()) {
+                    opens.push(s);
+                    if s == "m.megolm_backup.v1" { backup.push(json!(BackupDecryptionKey::from_base64(&v)?.to_backup_info())); }
+                }}
+            }
+            json!({ "opens": opens, "backup": backup })
+        }
+        // A new phone asks a linked browser to approve it. Both show the same three numbers.
+        "ask_browser" => {
+            let me = u.client.user_id().context("user")?.to_owned();
+            let id = u.client.encryption().request_user_identity(&me).await?.context("no identity")?;
+            let r = id.request_verification().await?;
+            for _ in 0..200 { if r.is_ready() { break } tokio::time::sleep(Duration::from_millis(100)).await; }
+            let sas = r.start_sas().await?.context("could not start")?;
+            for _ in 0..200 { if sas.can_be_presented() { break } tokio::time::sleep(Duration::from_millis(100)).await; }
+            let n = sas.decimals().context("no numbers")?;
+            *u.sas.lock().unwrap() = Some(sas);
+            json!({ "numbers": [n.0, n.1, n.2] })
+        }
+        "confirm_browser" => {
+            let sas = u.sas.lock().unwrap().take().context("not comparing")?;
+            sas.confirm().await?;
+            for _ in 0..200 { if sas.is_done() || sas.is_cancelled() { break } tokio::time::sleep(Duration::from_millis(100)).await; }
+            json!({ "done": sas.is_done() })
+        }
+        // The security notices this phone would show in a chat.
+        "notices" => {
+            let changes = room()?.subscribe_to_identity_status_changes().await?;
+            futures_util::pin_mut!(changes);
+            let found = tokio::time::timeout(Duration::from_secs(3), changes.next()).await.ok().flatten().unwrap_or_default();
+            json!(found.iter().map(|x| json!({ "user": x.user_id, "to": format!("{:?}", x.changed_to) })).collect::<Vec<_>>())
+        }
+        // What a contact's app knows about another person's identity.
+        "identity" => {
+            let id = u.client.encryption().request_user_identity(&UserId::parse(text(&c, "user")?)?).await?.context("no identity")?;
+            json!({ "key": id.master_key().get_first_key().map(|k| k.to_base64()), "verified": id.is_verified() })
         }
         "recovery" => json!({ "key": u.client.encryption().recovery().enable().await? }),
         "members" => json!({ "count": room()?.members(RoomMemberships::JOIN).await?.len() }),

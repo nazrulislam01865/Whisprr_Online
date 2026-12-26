@@ -7,21 +7,27 @@ import { dirname } from 'node:path';
 import { chromium, HS, MAS, login, http } from './client.ts'; // also moves into prototypes/shared
 import { ready, sh } from './harness.ts';
 
-const dist = dirname(process.argv[1]) + '/../web/dist'; // each prototype has its own page
+const dist = process.env.WEB ?? dirname(process.argv[1]) + '/../web/dist'; // each prototype has its own page
 await ready();
 export const browser = await chromium.launch();
 export const store = sh('mktemp -d').trim();
 
-const child = spawn(process.env.NATIVE ?? import.meta.dirname + '/native/target/debug/native-client', { stdio: ['pipe', 'pipe', 'inherit'] });
-const open = new Map<number, [(v: any) => void, (e: Error) => void]>();
-let n = 0;
-createInterface({ input: child.stdout }).on('line', (l) => {
-  const r = JSON.parse(l), w = open.get(r.id);
-  if (!w) return;
-  open.delete(r.id); 'error' in r ? w[1](new Error(r.error)) : w[0](r.ok);
-});
-child.on('exit', () => { for (const [, no] of open.values()) no(new Error('native program stopped')); });
-export const native = (op: string, args: object = {}): Promise<any> => new Promise((yes, no) => { open.set(++n, [yes, no]); child.stdin.write(JSON.stringify({ ...args, op, id: n }) + '\n'); });
+// Starts one copy of the native program. Most scenarios share a single copy.
+export function program() {
+  const child = spawn(process.env.NATIVE ?? import.meta.dirname + '/native/target/debug/native-client', { stdio: ['pipe', 'pipe', 'inherit'] });
+  const open = new Map<number, [(v: any) => void, (e: Error) => void]>();
+  let n = 0;
+  createInterface({ input: child.stdout }).on('line', (l) => {
+    const r = JSON.parse(l), w = open.get(r.id);
+    if (!w) return;
+    open.delete(r.id); 'error' in r ? w[1](new Error(r.error)) : w[0](r.ok);
+  });
+  const gone = new Promise<void>((ok) => child.on('exit', () => { for (const [, no] of open.values()) no(new Error('native program stopped')); ok(); }));
+  const call = (op: string, args: object = {}): Promise<any> => new Promise((yes, no) => { open.set(++n, [yes, no]); child.stdin.write(JSON.stringify({ ...args, op, id: n }) + '\n'); });
+  return { call, kill: () => { child.kill('SIGKILL'); return gone; } };
+}
+const main = program();
+export const native = main.call;
 
 // Strict page rules, as planned for the real web app. The encryption module needs 'wasm-unsafe-eval'.
 export const CSP = `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' ${HS} ${MAS} http://localhost:8009; object-src 'none'; base-uri 'none'`;
@@ -54,5 +60,5 @@ export const roomState = (visibility = 'joined') => [
   { type: 'm.room.encryption', state_key: '', content: { algorithm: 'm.megolm.v1.aes-sha2', rotation_period_msgs: 100, rotation_period_ms: 604800000 } },
   { type: 'm.room.history_visibility', state_key: '', content: { history_visibility: visibility } }];
 export const event = (room: string, id: string, p: Person) => http('GET', `${HS}/_matrix/client/v3/rooms/${encodeURIComponent(room)}/event/${encodeURIComponent(id)}`, undefined, p.token);
-export async function close() { child.stdin.end(); child.kill(); site.close(); await browser.close(); sh(`rm -rf '${store}'`); }
+export async function close() { await main.kill(); site.close(); await browser.close(); sh(`rm -rf '${store}'`); }
 export const until = async (f: () => Promise<boolean>, what: string) => { for (let i = 0; i < 200; i++) { if (await f()) return; await new Promise((r) => setTimeout(r, 100)); } throw new Error('timed out: ' + what); };

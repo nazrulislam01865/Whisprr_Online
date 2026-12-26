@@ -1,7 +1,7 @@
 // Minimal web client: links by QR code, loads full history and keeps it in the browser.
 // Driven by the tests through window.app. Throwaway test code.
 import * as sdk from 'matrix-js-sdk';
-import { OnlySignedDevicesIsolationMode } from 'matrix-js-sdk/lib/crypto-api';
+import { CryptoEvent, OnlySignedDevicesIsolationMode, VerificationRequestEvent, VerifierEvent } from 'matrix-js-sdk/lib/crypto-api';
 import { signInByGeneratingQR } from 'matrix-js-sdk/lib/rendezvous';
 import QRCode from 'qrcode';
 import jsQR from 'jsqr';
@@ -30,7 +30,7 @@ const row = (e) => ({ id: e.getId(), room: e.getRoomId(), sender: e.getSender(),
 const isMessage = (e) => e.getType() === 'm.room.message' || e.isEncrypted();
 
 // ---- Linking ----
-let flow, abort, startLink;
+let flow, abort, startLink, answer;
 async function newCode() {
   abort = new AbortController();
   const mine = abort, temp = sdk.createClient({ baseUrl: startLink.server });
@@ -75,6 +75,18 @@ async function open(beforeStart) {
   client.on(sdk.RoomEvent.Timeline, keep); client.on(sdk.MatrixEventEvent.Decrypted, keep);
   client.on(sdk.RoomEvent.LocalEchoUpdated, keep);
   client.on(sdk.HttpApiEvent.SessionLoggedOut, () => wipe('removed'));
+  // Another device of the same person asks to be approved. The person compares three numbers on both screens.
+  client.on(CryptoEvent.VerificationRequestReceived, async (r) => {
+    if (!r.isSelfVerification) return;
+    state.approval = { from: r.otherDeviceId }; let v;
+    r.on(VerificationRequestEvent.Change, () => {
+      if (!r.verifier || v) return;
+      v = r.verifier;
+      v.on(VerifierEvent.ShowSas, (s) => { state.approval.numbers = s.sas.decimal; answer = (yes) => yes ? s.confirm() : s.mismatch(); });
+      v.verify().then(() => { state.approval.done = true; }, (e) => { state.approval.error = String(e.message ?? e); });
+    });
+    await r.accept();
+  });
   await client.startClient({ initialSyncLimit: 1 });
   await new Promise((ok) => client.on(sdk.ClientEvent.Sync, (s) => s === 'PREPARED' && ok()));
   if (beforeStart) await client.getCrypto().crossSignDevice(session.device);
@@ -138,6 +150,7 @@ window.app = {
   enterCheck(code) { if (code !== flow.checkCode) { flow.cancel('unknown'); fail('wrong check code'); return false; } finishLink(); return true; },
   async resume() { await open(); state.step = 'linked'; },
   signed: async () => ({ ready: await client.getCrypto().isCrossSigningReady(), self: (await client.getCrypto().getDeviceVerificationStatus(session.user, session.device))?.signedByOwner, user: session.user, device: session.device, token: session.token, backup: await client.getCrypto().getActiveSessionBackupVersion() }),
+  answer: async (yes) => { await answer(yes); },
   secrets: () => client.getCrypto().exportSecretsBundle(),
   startHistory(o) { state.historyRun = loadHistory(o).catch((e) => { state.history.error = String(e.message ?? e); }); },
   send: async (room, text) => (await client.sendTextMessage(room, text)).event_id,
