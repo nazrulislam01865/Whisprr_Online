@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.credentials.CreatePasswordRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
@@ -68,6 +69,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import online.whisprr.app.ui.Main
 import online.whisprr.app.ui.theme.Space
 
 /** The person with the phone. */
@@ -108,9 +110,22 @@ private class OnScreen(private val activity: FragmentActivity) : Person {
     private companion object { const val ID = "Whisprr recovery key (test)" }
 }
 
-/** Development builds open here. Texts are not translated, because no user sees them. */
+/**
+ * Development builds show the app, with a way into the phone tests. The choice is kept, because one test closes the app.
+ * `adb shell am start -n online.whisprr.app/.MainActivity --ez phone-tests true` opens them directly.
+ */
 @Composable
-fun StartScreen() {
+fun StartScreen(activity: FragmentActivity) {
+    val kept = remember { activity.getSharedPreferences("development", Context.MODE_PRIVATE) }
+    var testing by remember { mutableStateOf(activity.intent.getBooleanExtra("phone-tests", kept.getBoolean("phone-tests", false))) }
+    fun show(tests: Boolean) { kept.edit(commit = true) { putBoolean("phone-tests", tests) }; testing = tests }
+    LaunchedEffect(Unit) { show(testing) }
+    if (testing) PhoneTests { show(false) } else Main(activity) { TextButton({ show(true) }) { Text("Phone tests") } }
+}
+
+/** Texts are not translated, because no user sees them. */
+@Composable
+private fun PhoneTests(leave: () -> Unit) {
     val activity = LocalActivity.current as FragmentActivity
     val person = remember { OnScreen(activity) }
     var version by remember { mutableIntStateOf(0) }
@@ -130,6 +145,7 @@ fun StartScreen() {
         TextButton({
             (activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Phone tests", tests.report()))
         }) { Text("Copy the results") }
+        TextButton(leave, enabled = job == null) { Text("Leave the phone tests") }
     }
     person.question?.let { (text, answer) ->
         AlertDialog({}, { Button({ answer.complete(true) }) { Text("Yes") } }, dismissButton = { TextButton({ answer.complete(false) }) { Text("No") } }, text = { Text(text) })

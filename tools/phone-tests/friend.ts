@@ -73,9 +73,12 @@ export class Friend {
     await new Promise<void>((ok) => f.client.on(sdk.ClientEvent.Sync, (s) => { if (s === 'PREPARED') ok(); }));
     return f;
   }
-  /** Sends to the chat that the phone started. */
-  async send(room: string, texts: string[]) {
+  /** Waits until this contact has joined the chat that the phone started. */
+  async joined(room: string) {
     for (let i = 0; i < 100 && this.client.getRoom(room)?.getMyMembership() !== 'join'; i++) await new Promise((r) => setTimeout(r, 100));
+  }
+  async send(room: string, texts: string[]) {
+    await this.joined(room);
     for (const t of texts) await this.client.sendTextMessage(room, t);
   }
   /** Accepts that the other person's identity has changed, as somebody would after a warning. */

@@ -13,6 +13,7 @@ class Helper {
 
     suspend fun code(phone: String): String = ask("code", "phone" to phone).getString("code")
     suspend fun friend(): String = ask("friend").getString("user")
+    suspend fun joined(user: String, room: String) { ask("joined", "user" to user, "room" to room) }
     suspend fun send(friend: String, room: String, texts: List<String>) { ask("send", "user" to friend, "room" to room, "texts" to JSONArray(texts)) }
     suspend fun sendLater(friend: String, room: String, texts: List<String>, seconds: Int) { ask("sendLater", "user" to friend, "room" to room, "texts" to JSONArray(texts), "seconds" to seconds) }
     suspend fun seen(friend: String, room: String): List<Seen> = ask("seen", "user" to friend, "room" to room).getJSONArray("messages").let { all ->

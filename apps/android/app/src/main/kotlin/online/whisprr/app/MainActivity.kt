@@ -17,7 +17,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) receive(intent)
-        setContent { WhisprrTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { StartScreen() } } }
+        setContent { WhisprrTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { StartScreen(this) } } }
     }
 
     override fun onNewIntent(intent: Intent) {

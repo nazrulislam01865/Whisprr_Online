@@ -10,6 +10,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.Json
 import org.matrix.rustcomponents.sdk.Client
@@ -45,9 +46,8 @@ class Connector(private val servers: Servers, private val folder: File) {
     val signedIn: Boolean get() = File(folder, SESSION).exists()
 
     /** Sends a code by SMS. Returns the seconds to wait before another can be sent. */
-    suspend fun requestCode(phone: String) {
-        service.ask("POST", "/v1/registration/code", body = buildJsonObject { put("phone", phone) })
-    }
+    suspend fun requestCode(phone: String): Int =
+        (service.ask("POST", "/v1/registration/code", body = buildJsonObject { put("phone", phone) })["resendAfter"] as JsonPrimitive).int
 
     /** Checks the code, and returns the page that finishes signing in. Open it in the phone's browser. */
     suspend fun checkCode(phone: String, code: String): SignIn {

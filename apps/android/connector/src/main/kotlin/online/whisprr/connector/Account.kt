@@ -37,6 +37,7 @@ class Account internal constructor(
     val deviceId: String = client.deviceId()
     val recovery = Recovery(this)
     val browsers = Browsers(this)
+    val profile = OwnProfile(this)
 
     private val ended = MutableStateFlow(false)
     /** Becomes true when the server has ended this session, for example because of a sign-in on another phone. */
@@ -109,16 +110,17 @@ class Account internal constructor(
     fun chats(): List<String> = client.rooms().filter { it.membership() == Membership.JOINED }.map { it.id() }
 
     /** Asks the Whisprr service, with a fresh access token if the last one ran out. */
-    internal suspend fun ask(method: String, path: String, body: JsonElement? = null) = signed(service, method, path, body)
+    internal suspend fun ask(method: String, path: String, body: JsonElement? = null) = signed { service.ask(method, path, it, body) }
+    internal suspend fun askBytes(method: String, path: String, jpeg: ByteArray? = null) = signed { service.askBytes(method, path, it, jpeg) }
 
-    internal suspend fun askMessages(method: String, path: String, body: JsonElement? = null) = signed(messages, method, "/_matrix/client/v3$path", body)
+    internal suspend fun askMessages(method: String, path: String, body: JsonElement? = null) = signed { messages.ask(method, "/_matrix/client/v3$path", it, body) }
 
-    private suspend fun signed(http: Http, method: String, path: String, body: JsonElement?): JsonObject = try {
-        http.ask(method, path, client.session().accessToken, body)
+    private suspend fun <T> signed(request: suspend (token: String) -> T): T = try {
+        request(client.session().accessToken)
     } catch (e: Refused) {
         if (e.status != 401) throw e
         client.encryption().backupExistsOnServer() // any request through the library renews the token
-        http.ask(method, path, client.session().accessToken, body)
+        request(client.session().accessToken)
     }
 
     /** What the server stores for this account under [name]. The library offers only its own saved copy. */

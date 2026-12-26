@@ -74,7 +74,7 @@ jobs:
       - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - run: node design/tokens/generate.mjs --check
       - name: Build, unit tests and Android's own checks
-        run: ./gradlew --console=plain :connector:testDebugUnitTest :app:lintDebug :app:assembleRelease :app:assembleDebug
+        run: ./gradlew --console=plain :connector:testDebugUnitTest :app:testDebugUnitTest :app:lintDebug :app:assembleRelease :app:assembleDebug
         working-directory: apps/android
       - name: Keep the app for a real phone
         run: mkdir -p /tmp/phone && cp app/build/outputs/apk/debug/app-debug.apk /tmp/phone/whisprr-phone-tests.apk

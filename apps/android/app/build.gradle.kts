@@ -29,6 +29,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // Draws the screens in ordinary tests, without a phone.
+    testOptions { unitTests { isIncludeAndroidResources = true } }
     lint {
         warningsAsErrors = false
         abortOnError = true
@@ -43,6 +45,14 @@ dependencies {
     implementation(libs.browser)
     implementation(libs.biometric)
     implementation(libs.lifecycle.runtime)
+    implementation(libs.lifecycle.compose)
+    implementation(libs.lifecycle.viewmodel)
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.junit)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.test)
+    debugImplementation(libs.compose.test.manifest)
     debugImplementation(libs.compose.tooling)
     // Used only by the phone tests until linking gets its own screens in Stage 3.
     debugImplementation(libs.camera.camera2)

@@ -2,6 +2,97 @@
 <!-- Every text people see is here, ready for Bangla in values-bn. Never put text in the code. -->
 <resources>
     <string name="app_name">Whisprr Online</string>
-    <string name="welcome_title">Private chats, simple as that.</string>
-    <string name="welcome_not_ready">Sign-up is being built.</string>
+    <string name="back">Back</string>
+    <string name="try_again">Try again</string>
+    <string name="working">Please wait</string>
+
+    <string name="welcome_label">Make it a conversation</string>
+    <string name="welcome_title">Your people.\nYour pace.</string>
+    <string name="welcome_about">A little closer to the people you already love talking to.</string>
+    <string name="welcome_start">Get started</string>
+    <string name="welcome_bubble_1">Still on for tonight?</string>
+    <string name="welcome_bubble_2">Obviously. I made a playlist.</string>
+    <string name="welcome_bubble_3">Send it! ✦</string>
+    <string name="terms">Terms</string>
+    <string name="privacy">Privacy</string>
+    <string name="help">Help</string>
+    <string name="not_written_yet">This page is still being written. It will be ready before the app opens to the public.</string>
+    <string name="help_text">The app is being tested. If something goes wrong, please tell the person who gave it to you.</string>
+
+    <string name="phone_label">01 / Let’s get you in</string>
+    <string name="phone_title">First, your phone number.</string>
+    <string name="phone_about">We’ll text you a code. Your number helps friends find you.</string>
+    <string name="phone_field">Mobile number</string>
+    <string name="phone_country" translatable="false">BD  +880</string>
+    <string name="phone_hint" translatable="false">1XXX XXXXXX</string>
+    <string name="phone_continue">Continue</string>
+
+    <string name="code_label">02 / Quick check</string>
+    <string name="code_title">Check your messages.</string>
+    <string name="code_about">Enter the six-digit code we sent to %1$s.</string>
+    <string name="code_field">Verification code</string>
+    <string name="code_continue">Verify and continue</string>
+    <string name="code_change_number">Change phone number</string>
+    <string name="code_resend">Send a new code</string>
+    <string name="code_resend_wait">New code in %1$s</string>
+
+    <string name="name_label">03 / Nearly there</string>
+    <string name="name_title">Make it yours.</string>
+    <string name="name_about">Pick a name your people will recognize. A profile photo is optional.</string>
+    <string name="name_field">Display name</string>
+    <string name="name_hint">e.g. Sam</string>
+    <string name="name_later">You can edit this later from your profile.</string>
+    <string name="photo_choose">Choose a photo</string>
+    <string name="photo_remove">Remove photo</string>
+    <string name="photo_yours">Your photo</string>
+
+    <string name="username_label">04 / Last thing</string>
+    <string name="username_title">Choose your username.</string>
+    <string name="username_about">People can find you by typing it exactly. Your phone number stays out of it.</string>
+    <string name="username_field">Username</string>
+    <string name="username_rules">3 to 30 letters a–z, numbers or underscores, starting with a letter.</string>
+    <string name="username_checking">Checking…</string>
+    <string name="username_free">%1$s is available.</string>
+    <string name="username_taken">%1$s is not available. Try another.</string>
+    <string name="username_done">Open Whisprr</string>
+    <string name="username_later">You can change it every 14 days.</string>
+
+    <string name="chats">Chats</string>
+    <string name="chats_empty_title">It’s quiet in here.</string>
+    <string name="chats_empty_about">Your chats will appear here. Starting one is the next part we’re building.</string>
+    <string name="open_profile">Your profile</string>
+
+    <string name="profile">Profile</string>
+    <string name="profile_label">Your space</string>
+    <string name="bio_field">Bio</string>
+    <string name="bio_hint">A few words about you</string>
+    <string name="username_from">You can change your username from %1$s.</string>
+    <string name="save">Save changes</string>
+    <string name="saved">Saved.</string>
+
+    <string name="problem_number">Please check the number. It has 10 digits after +880 and starts with 13 to 19.</string>
+    <string name="problem_code_length">The code has six digits.</string>
+    <plurals name="problem_wrong_code">
+        <item quantity="one">That code isn’t right. You have %1$d try left.</item>
+        <item quantity="other">That code isn’t right. You have %1$d tries left.</item>
+    </plurals>
+    <string name="problem_wrong_code">That code isn’t right.</string>
+    <string name="problem_tries">Too many wrong codes. Please send a new code.</string>
+    <string name="problem_expired">This code has expired. Please send a new code.</string>
+    <plurals name="problem_wait">
+        <item quantity="one">Too many tries. Please wait %1$d minute.</item>
+        <item quantity="other">Too many tries. Please wait %1$d minutes.</item>
+    </plurals>
+    <string name="problem_wait">Too many tries. Please wait a while.</string>
+    <string name="problem_sms">We can’t send codes right now. Please try again later.</string>
+    <string name="problem_sign_in_stopped">Signing in was stopped before it finished. Please ask for a new code.</string>
+    <string name="problem_signed_out">You’ve been signed out, perhaps because this number was used on another phone. Sign in again to continue.</string>
+    <string name="problem_name">Please enter a name of up to 50 characters.</string>
+    <string name="problem_bio">Your bio can have up to 160 characters.</string>
+    <string name="problem_username">Use 3 to 30 letters a–z, numbers or underscores, starting with a letter.</string>
+    <string name="problem_username_taken">This username is not available. Try another.</string>
+    <string name="problem_username_soon">You can change your username only once every 14 days.</string>
+    <string name="problem_photo">This photo can’t be used. Please choose another one.</string>
+    <string name="problem_offline">No connection. Check your internet and try again.</string>
+    <string name="problem_other">Something went wrong. Please try again.</string>
 </resources>

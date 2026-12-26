@@ -22,7 +22,7 @@ if [ $# -gt 0 ]; then
   adb -d install -r -t "$1" || { echo "If another version is in the way, remove it with: adb uninstall online.whisprr.app" >&2; exit 1; }
 fi
 adb -d shell pm path online.whisprr.app >/dev/null || { echo "The app is not on the phone yet. Run: ./run.sh path/to/whisprr-phone-tests.apk" >&2; exit 1; }
-adb -d shell am start -n online.whisprr.app/.MainActivity >/dev/null
+adb -d shell am start -n online.whisprr.app/.MainActivity --ez phone-tests true >/dev/null
 
 echo "Ready. Run the tests on the phone, in order. Keep this window open. Press Ctrl+C when finished."
 # Keeps a Mac awake during the one-hour test.

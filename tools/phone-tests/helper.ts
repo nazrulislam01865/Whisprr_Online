@@ -27,6 +27,7 @@ const friend = (user: string) => friends.get(user) ?? (() => { throw new Error('
 const actions: Record<string, (b: any) => unknown> = {
   code: ({ phone }) => ({ code: lastCode(phone) }),
   friend: async () => { const f = await Friend.create(); friends.set(f.user, f); return { user: f.user }; },
+  joined: async ({ user, room }) => { await friend(user).joined(room); return {}; },
   send: async ({ user, room, texts }) => { await friend(user).send(room, texts); return {}; },
   sendLater: ({ user, room, texts, seconds }) => { setTimeout(() => friend(user).send(room, texts).then(() => console.log('Delayed message sent.'), (e) => console.log('Delayed message failed:', e.message)), seconds * 1000); return {}; },
   seen: ({ user, room }) => ({ messages: friend(user).seen.filter((s) => s.room === room) }),
