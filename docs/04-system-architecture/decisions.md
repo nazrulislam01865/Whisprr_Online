@@ -37,7 +37,7 @@ The lock in ADR-16 needs two hooks: `user_may_create_room` refuses a new chat wi
 
 ## Requirement changes
 
-The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17) CR-12 to CR-14 on 2026-12-26 (D-21), and CR-15 to CR-17 on the same day (D-24). The documents have been updated.
+The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-12-26 (D-21), and CR-15 to CR-17 on the same day (D-24). The documents have been updated.
 
 | ID | Affects | Change |
 |---|---|---|
