@@ -96,12 +96,11 @@ quiet_logs() {
 }
 on_screen() {
   echo "Running: $2"
-  "$1" && return
+  "$1" && return 0
   echo "FAILED: $2"; failed=1; picture failed
   screen | grep -oE '(text|content-desc)="[^"]+"' | head -40; adb shell dumpsys activity activities | grep -m3 topResumed; adb logcat -d -b crash | tail -15; adb logcat -d -s Whisprr | tail -5
+  return 1
 }
-on_screen sign_up "signing up on the screen, with Chrome"
-[ $failed = 0 ] && on_screen chat "chatting on the screen"
-[ $failed = 0 ] && on_screen quiet_logs "looking for private words in the logs"
+on_screen sign_up "signing up on the screen, with Chrome" && on_screen chat "chatting on the screen" && on_screen quiet_logs "looking for private words in the logs"
 [ $failed = 0 ] && echo "All passed."
 exit $failed

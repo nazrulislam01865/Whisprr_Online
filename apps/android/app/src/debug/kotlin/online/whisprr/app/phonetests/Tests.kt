@@ -147,7 +147,7 @@ class Tests(private val context: Context, private val person: Person, private va
         check("it can be read after they accept (CR-28)", eventually { friendHas(ria, chat, "The first message") })
         check("the list shows the name, and that they accepted", eventually { row(chat.id)?.let { it.accepted && it.person?.name == "Ria" } == true })
 
-        suspend fun state(text: String) = chat.messages.value.last { it.text == text }.sending
+        suspend fun state(text: String) = chat.messages.value.lastOrNull { it.text == text }?.sending
         chat.send("Watch the ticks")
         check("a message is sent", eventually { state("Watch the ticks") == Sending.SENT })
         check("the contact receives it", eventually { friendHas(ria, chat, "Watch the ticks") })
