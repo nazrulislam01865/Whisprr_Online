@@ -13,6 +13,13 @@ class Helper {
 
     suspend fun code(phone: String): String = ask("code", "phone" to phone).getString("code")
     suspend fun friend(): String = ask("friend").getString("user")
+    /** Someone with a name and username. Returns their ID and username. */
+    suspend fun contact(name: String, accepting: Boolean): Pair<String, String> = ask("friend", "name" to name, "accepting" to accepting).let { it.getString("user") to it.getString("username") }
+    suspend fun asks(friend: String, about: String, text: String): String = ask("ask", "user" to friend, "about" to about, "text" to text).getString("room")
+    suspend fun join(friend: String, room: String) { ask("join", "user" to friend, "room" to room) }
+    suspend fun tell(friend: String, room: String, what: String) { ask("tell", "user" to friend, "room" to room, "what" to what) }
+    /** What this phone has told a contact: up to when messages arrived, and the last of theirs that was read. */
+    suspend fun told(friend: String, room: String, about: String): Pair<Long, String?> = ask("told", "user" to friend, "room" to room, "about" to about).let { it.getLong("arrived") to if (it.isNull("read")) null else it.getString("read") }
     suspend fun joined(user: String, room: String) { ask("joined", "user" to user, "room" to room) }
     suspend fun send(friend: String, room: String, texts: List<String>) { ask("send", "user" to friend, "room" to room, "texts" to JSONArray(texts)) }
     suspend fun sendLater(friend: String, room: String, texts: List<String>, seconds: Int) { ask("sendLater", "user" to friend, "room" to room, "texts" to JSONArray(texts), "seconds" to seconds) }

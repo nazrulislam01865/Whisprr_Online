@@ -97,6 +97,7 @@ class PhoneTestsOnEmulator {
 
     @Test fun signingIn() = run("signing-in")
     @Test fun chatting() = run("chatting")
+    @Test fun meeting() = run("meeting")
     /** Needs an account from [chatting]. */
     @Test fun linking() = run("linking", alone = true)
     @Test fun recovering() = run("recovering")

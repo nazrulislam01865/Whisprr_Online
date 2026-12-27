@@ -70,9 +70,9 @@ import online.whisprr.app.ui.theme.DarkColours
 import online.whisprr.app.ui.theme.Size
 import online.whisprr.app.ui.theme.Space
 
-/** Every screen up to the first chat. [extra] adds a way into the phone tests in development builds. */
+/** Sign-up and the profile. [home] is everything after them. [extra] adds a way into the phone tests in development builds. */
 @Composable
-fun SignUpScreens(s: SignUpState, model: SignUp, extra: @Composable () -> Unit = {}) {
+fun SignUpScreens(s: SignUpState, model: SignUp, extra: @Composable () -> Unit = {}, home: @Composable () -> Unit) {
     var paper by rememberSaveable { mutableStateOf<Int?>(null) }
     paper?.let { title -> BackHandler { paper = null }; return Paper(title) { paper = null } }
     BackHandler(s.step in listOf(Step.Phone, Step.Code, Step.Username, Step.Profile)) { model.back() }
@@ -83,14 +83,15 @@ fun SignUpScreens(s: SignUpState, model: SignUp, extra: @Composable () -> Unit =
         Step.Code -> Code(s, model)
         Step.Name -> Name(s, model)
         Step.Username -> Username(s, model)
-        Step.Home -> Home(s, model::openProfile)
+        Step.Home -> home()
         Step.Profile -> ProfilePage(s, model) { paper = it }
     }
 }
 
 @Composable
-private fun problem(p: Problem?): String? = when {
+internal fun problem(p: Problem?): String? = when {
     p == null -> null
+    p.value is String -> stringResource(p.text, p.value)
     p.value is Int && p.text == R.string.problem_wrong_code -> pluralStringResource(R.plurals.problem_wrong_code, p.value, p.value)
     p.value is Int && p.text == R.string.problem_wait -> pluralStringResource(R.plurals.problem_wait, p.value, p.value)
     else -> stringResource(p.text)
@@ -204,20 +205,6 @@ private fun Username(s: SignUpState, model: SignUp) = Page({
     StepBar(4, model::back)
     Heading(stringResource(R.string.username_label), stringResource(R.string.username_title), stringResource(R.string.username_about))
     UsernameField(s, model, model::saveUsername)
-}
-
-@Composable
-private fun Home(s: SignUpState, onProfile: () -> Unit) = Page {
-    Row(Modifier.fillMaxWidth().padding(top = Space.small), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        Text(stringResource(R.string.chats), style = MaterialTheme.typography.displaySmall)
-        val name = stringResource(R.string.open_profile)
-        IconButton(onProfile, Modifier.size(Size.touch).semantics { contentDescription = name }) { Avatar(s.profile.name.orEmpty(), s.photo, 44.dp) }
-    }
-    Column(Modifier.fillMaxWidth().padding(top = 96.dp), Arrangement.spacedBy(Space.medium), Alignment.CenterHorizontally) {
-        Mark(64.dp)
-        Text(stringResource(R.string.chats_empty_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Text(stringResource(R.string.chats_empty_about), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-    }
 }
 
 @Composable

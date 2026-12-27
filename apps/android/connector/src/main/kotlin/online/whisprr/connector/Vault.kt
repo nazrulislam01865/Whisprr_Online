@@ -34,6 +34,8 @@ internal class Vault(private val folder: File) {
         return Cipher.getInstance(MODE).run { init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, all, 0, 12)); updateAAD(name.toByteArray()); doFinal(all, 12, all.size - 12) }
     }
 
+    fun delete(name: String) = AtomicFile(File(folder, name)).delete()
+
     private fun key(): SecretKey = synchronized(Vault) {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (store.getKey(ALIAS, null) as? SecretKey) ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {

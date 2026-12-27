@@ -56,10 +56,13 @@ class SignUp(private val people: People, private val kept: SavedStateHandle) : V
         try {
             show(people.loadProfile())
         } catch (e: IOException) {
-            if (e is Refused && e.status == 401) { go(Step.Welcome); now.update { it.copy(problem = Problem(R.string.problem_signed_out)) } }
+            if (e is Refused && e.status == 401) signedOut()
             else if (now.value.step == Step.Opening) throw e
         }
     }
+
+    /** The server ended this session, for example because of a sign-in on another phone. */
+    fun signedOut() { go(Step.Welcome); tell(R.string.problem_signed_out) }
 
     fun start() = go(Step.Phone)
     fun back() = when (now.value.step) {
@@ -187,7 +190,7 @@ class SignUp(private val people: People, private val kept: SavedStateHandle) : V
             "username_taken" -> { tell(R.string.problem_username_taken); now.update { it.copy(free = Free.No) } }
             "username_too_soon" -> tell(R.string.problem_username_soon)
             "invalid_photo" -> tell(R.string.problem_photo)
-            "not_signed_in", "phone_only" -> { go(Step.Welcome); tell(R.string.problem_signed_out) }
+            "not_signed_in", "phone_only" -> signedOut()
             null -> if (e is IOException) tell(R.string.problem_offline) else afterBrowser(e)
             else -> tell(R.string.problem_other)
         }

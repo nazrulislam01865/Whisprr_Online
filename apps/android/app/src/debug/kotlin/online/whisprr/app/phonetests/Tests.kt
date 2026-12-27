@@ -128,6 +128,81 @@ class Tests(private val context: Context, private val person: Person, private va
         old.close(); again.close()
     }
 
+    /** Finding someone, asking, accepting, message states and the chat list. */
+    private suspend fun meeting() {
+        val me = signIn(connector("meeting"), newPhone())
+        me.profile.edit("Sam", "s" + System.currentTimeMillis())
+        me.start()
+        fun row(id: String) = me.chats.list.value?.firstOrNull { it.id == id }
+        val (ria, name) = helper.contact("Ria", false)
+        val found = me.chats.find(name)
+        check("a person is found by the exact username", found?.id == ria && found.name == "Ria" && me.chats.find(name.dropLast(1)) == null)
+
+        val chat = me.chatWith(ria)
+        chat.send("The first message")
+        val first = chat.find { it.text == "The first message" && it.id != null }
+        check("the first message is sent before they accept", first.sending == Sending.SENT && eventually { row(chat.id)?.let { !it.accepted && it.text == "The first message" } == true })
+        check("and cannot be read yet", helper.seen(ria, chat.id).isEmpty())
+        helper.join(ria, chat.id)
+        check("it can be read after they accept (CR-28)", eventually { friendHas(ria, chat, "The first message") })
+        check("the list shows the name, and that they accepted", eventually { row(chat.id)?.let { it.accepted && it.person?.name == "Ria" } == true })
+
+        suspend fun state(text: String) = chat.messages.value.last { it.text == text }.sending
+        chat.send("Watch the ticks")
+        check("a message is sent", eventually { state("Watch the ticks") == Sending.SENT })
+        check("the contact receives it", eventually { friendHas(ria, chat, "Watch the ticks") })
+        val told = now()
+        helper.tell(ria, chat.id, "delivered")
+        check("then delivered", eventually { state("Watch the ticks") == Sending.DELIVERED }, "${now() - told} ms")
+        helper.tell(ria, chat.id, "read")
+        check("then read", eventually { state("Watch the ticks") == Sending.READ })
+
+        val replied = now()
+        helper.send(ria, chat.id, listOf("A reply", "Another"))
+        check("the list shows the reply, and how many are unread", eventually { row(chat.id)?.let { it.text == "Another" && it.unread == 2 && !it.mine } == true })
+        val sent = chat.find { it.text == "Another" }.sentAt
+        check("the contact is told that it was delivered", eventually { helper.told(ria, chat.id, me.userId).first >= sent }, "${now() - replied} ms")
+        check("but not that it was read", helper.told(ria, chat.id, me.userId).second == null)
+        chat.markRead()
+        check("until it is", eventually { helper.told(ria, chat.id, me.userId).second == "Another" && row(chat.id)?.unread == 0 })
+
+        chat.send("x".repeat(80_000)) // more than the server takes
+        val big = { chat.messages.value.lastOrNull { it.mine && (it.text?.length ?: 0) == 80_000 } }
+        check("a message that the server refuses is shown as failed", eventually { big()?.sending == Sending.FAILED })
+        chat.retry(big()!!)
+        delay(3000)
+        check("trying again changes nothing here", eventually { big()?.sending == Sending.FAILED })
+        chat.cancel(big()!!)
+        chat.send("After the failure")
+        check("it can be deleted, and later messages arrive", eventually { big() == null && friendHas(ria, chat, "After the failure") })
+        chat.close()
+
+        val (rahim, _) = helper.contact("Rahim", true)
+        val asked = helper.asks(rahim, me.userId, "Hello, do you remember me?")
+        check("a request shows who asks, and not what they wrote", eventually { row(asked)?.let { it.request && it.person?.name == "Rahim" && it.person?.photo == null && it.text == null } == true })
+        check("writing to them opens their request", me.chats.with(rahim) == asked)
+        me.chats.accept(asked)
+        val theirs = me.chat(asked)
+        check("their first message can be read after accepting", eventually { theirs.has("Hello, do you remember me?") || theirs.loadOlder().let { false } })
+        theirs.send("Yes!")
+        check("and answered", eventually { friendHas(rahim, theirs, "Yes!") })
+        theirs.close()
+
+        val (stranger, _) = helper.contact("Stranger", true)
+        val unwanted = helper.asks(stranger, me.userId, "Buy this")
+        eventually { row(unwanted)?.request == true }
+        me.chats.decline(unwanted)
+        check("a declined request goes away", eventually { row(unwanted) == null })
+        me.close()
+
+        val again = connector("meeting").open()!!
+        again.start()
+        check("after reopening, the list is still there", eventually { again.chats.list.value?.let { l -> l.size == 2 && l.any { it.person?.name == "Ria" && it.text == "After the failure" } } == true })
+        val old = again.chat(chat.id)
+        check("and still knows what was read", eventually { old.messages.value.lastOrNull { it.text == "Watch the ticks" }?.sending == Sending.READ || old.loadOlder().let { false } })
+        old.close(); again.close()
+    }
+
     /** Ends by stopping the app without warning. [afterStopping] continues when it is opened again. */
     private suspend fun stopping() {
         val me = open("main") ?: return skip("Run “Chatting” first")
@@ -389,6 +464,7 @@ class Tests(private val context: Context, private val person: Person, private va
             Part("linking", "4. Linking a browser", "Needs the camera and the computer’s screen.") { linking() },
             Part("recovering", "5. Recovery", "About 4 minutes. Save the key in your password manager when asked.") { recovering() },
             Part("waiting", "6. A long pause", "Leave the phone for an hour, then open the app and tap this again.") { load("idle")?.let { afterWaiting(it) } ?: waiting() },
+            Part("meeting", "7. Meeting someone", "About 1 minute. Nothing to do.") { meeting() },
         )
     }
 }

@@ -24,13 +24,16 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.SavedStateHandle
 import java.io.ByteArrayOutputStream
-import java.io.File
 import java.io.IOException
 import java.time.Instant
+import kotlinx.coroutines.flow.MutableStateFlow
+import online.whisprr.app.chats.ChatModel
+import online.whisprr.app.chats.Messenger
 import online.whisprr.app.signup.People
 import online.whisprr.app.signup.SignUp
 import online.whisprr.app.signup.Step
 import online.whisprr.app.signup.localNumber
+import online.whisprr.app.ui.ChatScreens
 import online.whisprr.app.ui.SignUpScreens
 import online.whisprr.app.ui.initials
 import online.whisprr.app.ui.theme.WhisprrTheme
@@ -52,6 +55,7 @@ private class FakePeople(var signedIn: Boolean = false, var profile: Profile = P
     val sent = mutableListOf<String>()
     var picture: ByteArray? = null
     private fun <T> answer(f: () -> T): T { problem?.let { problem = null; throw it }; return f() }
+    override val messenger = MutableStateFlow<Messenger?>(null)
     override suspend fun open() = signedIn
     override suspend fun requestCode(phone: String) = answer { sent += phone; 60 }
     override suspend fun checkCode(phone: String, code: String) = answer { if (code != "123456") throw Refused(400, "wrong_code", "", null, 4); "http://localhost/login" }
@@ -75,21 +79,15 @@ class SignUpTest {
 
     private fun show(people: People) {
         model = SignUp(people, SavedStateHandle())
-        rule.setContent { WhisprrTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { val s by model.state.collectAsState(); SignUpScreens(s, model) } } }
+        val chats = ChatModel(FakeMessenger(), SavedStateHandle())
+        rule.setContent { WhisprrTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { val s by model.state.collectAsState(); SignUpScreens(s, model) { val c by chats.state.collectAsState(); ChatScreens(c, s, chats, model::openProfile) } } } }
         rule.waitForIdle()
     }
     private fun tap(text: String) { rule.onNodeWithText(text).performScrollTo().performClick(); rule.waitForIdle() }
     private fun type(field: String, text: String) { rule.onNode(hasContentDescription(field) and hasSetTextAction()).performScrollTo().performTextReplacement(text); rule.waitForIdle() }
     private fun sees(text: String) = rule.onNodeWithText(text, substring = true).performScrollTo().assertIsDisplayed()
 
-    /** Saved in build/pictures, to look at. */
-    private fun picture(name: String) {
-        rule.waitForIdle()
-        val view = rule.activity.window.decorView
-        val b = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        rule.runOnUiThread { view.draw(Canvas(b)) }
-        File("build/pictures").apply { mkdirs() }.resolve("$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    }
+    private fun picture(name: String) = rule.picture(name)
     private fun photo(): ByteArray {
         val b = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF5B8A72.toInt()) }
         Canvas(b).drawCircle(256f, 220f, 110f, android.graphics.Paint().apply { color = 0xFFF0D9B5.toInt() })
@@ -110,7 +108,7 @@ class SignUpTest {
         type("Username", "Najma_1"); rule.mainClock.advanceTimeBy(500)
         rule.waitUntil(5000) { rule.onAllNodesWithText("@najma_1 is available.").fetchSemanticsNodes().isNotEmpty() }
         picture("5-username"); tap("Open Whisprr")
-        sees("It’s quiet in here."); picture("6-chats")
+        rule.onNodeWithText("It’s quiet in here.").assertIsDisplayed(); picture("6-chats")
         assertEquals("নাজমা আক্তার", people.profile.name); assertEquals("najma_1", people.profile.username); assertEquals("p1", people.profile.photo)
     }
 
@@ -152,7 +150,7 @@ class SignUpTest {
 
     @Test fun opensWithoutAConnectionButNotAfterBeingSignedOut() {
         val people = FakePeople(true, Profile("Sam", "sam")).apply { problem = IOException() }
-        show(people); sees("It’s quiet in here."); assertNull(model.state.value.problem)
+        show(people); rule.onNodeWithText("It’s quiet in here.").assertIsDisplayed(); assertNull(model.state.value.problem)
         people.problem = Refused(401, "not_signed_in", ""); model.open(); rule.waitForIdle()
         sees("You’ve been signed out"); picture("e7-signed-out")
     }

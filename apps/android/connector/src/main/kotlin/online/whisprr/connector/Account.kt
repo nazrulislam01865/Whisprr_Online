@@ -38,6 +38,7 @@ class Account internal constructor(
     val recovery = Recovery(this)
     val browsers = Browsers(this)
     val profile = OwnProfile(this)
+    val chats = Chats(this)
 
     private val ended = MutableStateFlow(false)
     /** Becomes true when the server has ended this session, for example because of a sign-in on another phone. */
@@ -58,7 +59,8 @@ class Account internal constructor(
 
     /** Starts receiving. Call when the app opens. */
     suspend fun start() = syncLock.withLock {
-        val s = sync ?: client.syncService().withOfflineMode().finish().also { sync = it }
+        val s = sync ?: client.syncService().withOfflineMode().finish().also { chats.begin(it); sync = it }
+        chats.cameToFront()
         s.start()
     }
 
@@ -69,6 +71,7 @@ class Account internal constructor(
         stop()
         watching?.cancel()
         scope.cancel()
+        chats.close()
         client.close()
     }
 
@@ -79,13 +82,13 @@ class Account internal constructor(
         forget()
     }
 
-    /** The chat with one other person. Makes it if there is none. */
+    /** The chat with one other person. Makes it if there is none, which asks them, and accepts if they have asked already. */
     suspend fun chatWith(person: String): Chat {
-        val id = client.getDmRoom(person)?.id() ?: client.createRoom(
+        val id = chats.with(person)?.also { if (client.getRoom(it)?.membership() == Membership.INVITED) chats.accept(it) } ?: client.createRoom(
             CreateRoomParameters(
                 name = null, isEncrypted = true, isDirect = true, visibility = RoomVisibility.Private, preset = RoomPreset.TRUSTED_PRIVATE_CHAT, invite = listOf(person),
-                // Fixed for the life of the chat: nobody can read messages from before they joined (ADR-16).
-                historyVisibilityOverride = RoomHistoryVisibility.Joined,
+                // The person can read the first message after accepting (CR-28). The server keeps this fixed, and lets nobody else in.
+                historyVisibilityOverride = RoomHistoryVisibility.Invited,
             ),
         )
         return chat(id)
@@ -94,7 +97,6 @@ class Account internal constructor(
     suspend fun chat(id: String): Chat {
         repeat(100) {
             client.getRoom(id)?.let { room ->
-                if (room.membership() == Membership.INVITED) room.join()
                 if (room.membership() == Membership.JOINED) {
                     sync?.roomListService()?.setRoomSubscriptions(listOf(id))
                     return Chat(this, room).also { it.start() }
@@ -104,10 +106,6 @@ class Account internal constructor(
         }
         throw Refused(404, "no_chat", "This chat has not arrived on this phone yet.")
     }
-
-    /** Chats this person was invited to but has not opened. */
-    fun invitations(): List<String> = client.rooms().filter { it.membership() == Membership.INVITED }.map { it.id() }
-    fun chats(): List<String> = client.rooms().filter { it.membership() == Membership.JOINED }.map { it.id() }
 
     /** Asks the Whisprr service, with a fresh access token if the last one ran out. */
     internal suspend fun ask(method: String, path: String, body: JsonElement? = null) = signed { service.ask(method, path, it, body) }

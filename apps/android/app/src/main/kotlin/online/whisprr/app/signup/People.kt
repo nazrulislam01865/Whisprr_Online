@@ -1,5 +1,9 @@
 package online.whisprr.app.signup
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import online.whisprr.app.chats.Messenger
+import online.whisprr.app.chats.RealMessenger
 import online.whisprr.connector.Account
 import online.whisprr.connector.Connector
 import online.whisprr.connector.Profile
@@ -20,11 +24,15 @@ interface People {
     suspend fun isFree(username: String): Boolean
     /** Without a photo, removes the current one. */
     suspend fun setPhoto(jpeg: ByteArray?): Profile
+    /** The chats of whoever is signed in. */
+    val messenger: StateFlow<Messenger?>
 }
 
 class RealPeople(private val connector: Connector) : People {
+    override val messenger = MutableStateFlow<Messenger?>(null)
     private var signIn: Connector.SignIn? = null
     private var account: Account? = null
+        set(value) { field = value; messenger.value = value?.let(::RealMessenger) }
 
     override suspend fun open(): Boolean {
         if (account == null && connector.signedIn) account = connector.open()

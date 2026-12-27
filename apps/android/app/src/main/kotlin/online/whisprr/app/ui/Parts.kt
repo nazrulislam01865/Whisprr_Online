@@ -157,9 +157,9 @@ fun Notice(text: String, wrong: Boolean, modifier: Modifier = Modifier) = Text(
 
 /** The photo, or the first letters of the name. */
 @Composable
-fun Avatar(name: String, photo: ByteArray?, size: Dp, modifier: Modifier = Modifier) = Box(modifier.size(size).clip(CircleShape).background(DarkColours.selectedChip).border(1.dp, DarkColours.fieldBorder, CircleShape), Alignment.Center) {
+fun Avatar(name: String, photo: ByteArray?, size: Dp, modifier: Modifier = Modifier, description: String? = stringResource(R.string.photo_yours)) = Box(modifier.size(size).clip(CircleShape).background(DarkColours.selectedChip).border(1.dp, DarkColours.fieldBorder, CircleShape), Alignment.Center) {
     val picture = remember(photo) { photo?.let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() } }
-    if (picture != null) Image(picture, stringResource(R.string.photo_yours), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    if (picture != null) Image(picture, description, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     else Text(initials(name), Modifier.clearAndSetSemantics {}, color = Color(0xFFDCEBAF), style = MaterialTheme.typography.titleLarge.copy(fontSize = with(LocalDensity.current) { (size * 0.34f).toSp() }))
 }
 

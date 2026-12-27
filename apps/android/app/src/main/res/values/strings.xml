@@ -59,11 +59,51 @@
 
     <string name="chats">Chats</string>
     <string name="chats_empty_title">It’s quiet in here.</string>
-    <string name="chats_empty_about">Your chats will appear here. Starting one is the next part we’re building.</string>
+    <string name="chats_empty_about">Find someone by their username and say hello.</string>
+    <string name="chats_empty_start">Start a chat</string>
+    <string name="chats_offline">No connection. Your messages will be sent when it returns.</string>
+    <string name="requests">Asking to chat</string>
+    <string name="recent_chats">Recent chats</string>
+    <string name="request_line">Wants to chat with you</string>
+    <plurals name="unread">
+        <item quantity="one">%1$d unread message</item>
+        <item quantity="other">%1$d unread messages</item>
+    </plurals>
+    <string name="person_unknown">Whisprr user</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+
+    <string name="new_chat">New chat</string>
+    <string name="new_about">Type the exact username of the person you want to write to.</string>
+    <string name="new_field">Username to find</string>
+    <string name="new_find">Find</string>
+    <string name="new_nobody">Nobody has the username %1$s. Check the spelling.</string>
+    <string name="new_write">Write</string>
+
+    <string name="request_about">This person wants to chat with you. You can read their message after you accept. If you decline, they aren’t told.</string>
+    <string name="request_accept">Accept</string>
+    <string name="request_decline">Decline</string>
+
+    <string name="talk_first">%1$s will be asked if they want to chat. They see your name and username, and your message after they accept.</string>
+    <string name="talk_waiting">%1$s hasn’t accepted yet. They can read your messages after they accept.</string>
+    <string name="message_field">Message to %1$s</string>
+    <string name="message_hint">Message</string>
+    <string name="message_send">Send</string>
+    <string name="message_options">Message options</string>
+    <string name="message_copy">Copy</string>
+    <string name="message_delete">Delete</string>
+    <string name="message_failed">Not sent. Tap to try again.</string>
+    <string name="shows_photo">Photo</string>
+    <string name="shows_other">This kind of message can’t be shown yet.</string>
+    <string name="shows_locked">Waiting for this message. It should appear soon.</string>
+    <string name="state_waiting">Sending</string>
+    <string name="state_sent">Sent</string>
+    <string name="state_delivered">Delivered</string>
+    <string name="state_read">Read</string>
+    <string name="state_failed">Not sent</string>
     <string name="open_profile">Your profile</string>
 
     <string name="profile">Profile</string>
-    <string name="profile_label">Your space</string>
     <string name="bio_field">Bio</string>
     <string name="bio_hint">A few words about you</string>
     <string name="username_from">You can change your username from %1$s.</string>
@@ -93,6 +133,7 @@
     <string name="problem_username_taken">This username is not available. Try another.</string>
     <string name="problem_username_soon">You can change your username only once every 14 days.</string>
     <string name="problem_photo">This photo can’t be used. Please choose another one.</string>
+    <string name="problem_message_long">A message can have up to 4,000 characters.</string>
     <string name="problem_offline">No connection. Check your internet and try again.</string>
     <string name="problem_other">Something went wrong. Please try again.</string>
 </resources>
