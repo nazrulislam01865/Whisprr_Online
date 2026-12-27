@@ -85,7 +85,7 @@ class Tests(private val context: Context, private val person: Person, private va
         val me = signIn(connector("main"), newPhone()).also { it.start() }
         val friend = helper.friend()
         val chat = me.chatWith(friend)
-        helper.joined(friend, chat.id) // messages sent before that are not readable (CR-15)
+        helper.joined(friend, chat.id)
         save("friend", friend); save("room", chat.id)
         chat.send("Hello from the phone")
         check("the contact can read a message", eventually { friendHas(friend, chat, "Hello from the phone") })
@@ -254,7 +254,7 @@ class Tests(private val context: Context, private val person: Person, private va
         var me = signIn(connector("r"), phone).also { it.start() }
         val friend = helper.friend()
         var chat = me.chatWith(friend)
-        helper.joined(friend, chat.id) // messages sent before that are not readable (CR-15)
+        helper.joined(friend, chat.id)
         val before = (1..10).map { "before $it" }
         chat.send("start")
         check("a contact is ready", eventually { friendHas(friend, chat, "start") })

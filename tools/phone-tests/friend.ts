@@ -97,6 +97,8 @@ export class Friend {
   async ask(user: string, text: string) {
     const { room_id } = await this.client.createRoom({ preset: sdk.Preset.TrustedPrivateChat, is_direct: true, invite: [user], initial_state: [
       { type: 'm.room.encryption', state_key: '', content: { algorithm: 'm.megolm.v1.aes-sha2' } }, { type: 'm.room.history_visibility', state_key: '', content: { history_visibility: 'invited' } }] });
+    // The invitation must have come back from the server first. Otherwise the message is not encrypted for the new person.
+    while (this.client.getRoom(room_id)?.getMember(user)?.membership !== 'invite') await new Promise((r) => setTimeout(r, 100));
     await this.send(room_id, [text]);
     return room_id;
   }

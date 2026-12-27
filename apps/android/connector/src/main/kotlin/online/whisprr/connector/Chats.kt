@@ -170,7 +170,8 @@ class Chats internal constructor(private val account: Account) {
         val waiting = rows.value.orEmpty().filter(::untold)
         for ((person, chats) in waiting.groupBy { it.person!!.id }) {
             val content = buildJsonObject { put("v", 1); put("upTo", buildJsonObject { chats.forEach { put(it.id, it.at) } }) }
-            client.sendEncryptedToDeviceMessage(DELIVERED, mapOf(person to listOf("*")), content.toString())
+            val missed = client.sendEncryptedToDeviceMessage(DELIVERED, mapOf(person to listOf("*")), content.toString()).failures
+            if (missed.isNotEmpty()) android.util.Log.i("Whisprr", "delivered signal: ${missed.values.sumOf { it.size }} devices missed")
             chats.forEach { told[it.id] = it.at }
         }
         account.vault.write(TOLD, times(told))

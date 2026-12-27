@@ -18,7 +18,7 @@ until grep -qa "Helper ready" "$OUT/helper.log"; do kill -0 $HELPER || { cat "$O
 
 failed=0
 part() { timeout "$2" adb shell am instrument -w -e part "$1" -e class $PACKAGE.PhoneTestsOnEmulator $PACKAGE.test/androidx.test.runner.AndroidJUnitRunner >"$OUT/$1.txt" 2>&1; }
-passes() { echo "Running: $1"; part "$1" "$2"; grep -q "^OK" "$OUT/$1.txt" || { echo "FAILED: $1"; grep -E "FAIL |crash" "$OUT/$1.txt" | sort -u; failed=1; }; }
+passes() { echo "Running: $1"; part "$1" "$2"; grep -q "^OK" "$OUT/$1.txt" || { echo "FAILED: $1"; grep -E "FAIL |crash" "$OUT/$1.txt" | sort -u; adb logcat -d -s Whisprr | tail -5; failed=1; }; }
 passes signing-in 400
 passes chatting 400
 part stopping 120 # ends the app on purpose
@@ -72,8 +72,10 @@ chat() {
   room=$(helper requests "{\"user\":\"$user\"}" | field room)
   helper join "{\"user\":\"$user\",\"room\":\"$room\"}" >/dev/null; sleep 3
   helper seen "{\"user\":\"$user\",\"room\":\"$room\"}" | grep -q "Hello Ria" && echo "  the contact reads the first message after accepting" || { echo "  FAIL the contact cannot read the first message"; return 1; }
+  sees "Read" || return 1 # accepting opens the chat, so it counts as reading
+  write "The%ssecond"; sees "Sent" && sleep 2
   helper tell "{\"user\":\"$user\",\"room\":\"$room\",\"what\":\"delivered\"}" >/dev/null; sees "Delivered" || return 1
-  helper tell "{\"user\":\"$user\",\"room\":\"$room\",\"what\":\"read\"}" >/dev/null; sees "Read" || return 1
+  helper tell "{\"user\":\"$user\",\"room\":\"$room\",\"what\":\"read\"}" >/dev/null; sleep 3; [ -z "$(where Delivered)" ] && sees "Read" || return 1
   helper network '{"on":false}' >/dev/null
   write "Written%soffline"; sees "Sending"; local waits=$?
   helper network '{"on":true}' >/dev/null
@@ -87,11 +89,14 @@ chat() {
   helper ask "{\"user\":\"$asked\",\"about\":\"$(helper told_user "{\"user\":\"$user\",\"room\":\"$room\"}" | field other)\",\"text\":\"Remember me\"}" >/dev/null
   tap "Rahim" 30 && sees "Accept" && picture 10-request && tap "Accept" && sees "Remember me" 30 && picture 11-accepted
 }
-# Phone numbers, codes and messages never appear in logs (BR-28).
+# Phone numbers and messages never appear in logs (BR-28), nor readable in the databases.
 quiet_logs() {
   local found=0
   { adb logcat -d; docker compose -f ../../services/matrix/compose.yaml logs --no-color; } >"$OUT/all.log" 2>&1
   for word in "$PHONE" "Hello Ria" "Written offline" "A reply for you" "Remember me"; do grep -qaF "$word" "$OUT/all.log" && { echo "  FAIL found in logs: $word"; grep -aF "$word" "$OUT/all.log" | head -2 | cut -c1-160; found=1; }; done
+  docker exec whisprr-dev-postgres-1 pg_dumpall -U postgres >"$OUT/all.sql" 2>/dev/null; grep -qa "CREATE TABLE" "$OUT/all.sql" || { echo "  FAIL the databases could not be read"; found=1; }
+  for word in "${PHONE#+}" "Hello Ria" "Written offline" "A reply for you" "Remember me"; do grep -qaF "$word" "$OUT/all.sql" && { echo "  FAIL found in a database: $word"; found=1; }; done
+  rm "$OUT/all.log" "$OUT/all.sql" # the settings inside belong only to this machine
   return $found
 }
 on_screen() {
@@ -101,6 +106,6 @@ on_screen() {
   screen | grep -oE '(text|content-desc)="[^"]+"' | head -40; adb shell dumpsys activity activities | grep -m3 topResumed; adb logcat -d -b crash | tail -15; adb logcat -d -s Whisprr | tail -5
   return 1
 }
-on_screen sign_up "signing up on the screen, with Chrome" && on_screen chat "chatting on the screen" && on_screen quiet_logs "looking for private words in the logs"
+on_screen sign_up "signing up on the screen, with Chrome" && on_screen chat "chatting on the screen" && on_screen quiet_logs "looking for private words in logs and databases"
 [ $failed = 0 ] && echo "All passed."
 exit $failed
