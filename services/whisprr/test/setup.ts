@@ -19,7 +19,7 @@ export async function service(options: { dailyLimit?: number } = {}) {
   let time = Date.parse('2026-12-26T10:00:00Z');
   // name -> sessions; token "phone:<name>:<device>" or "web:<name>:<device>"
   const sessions: { id: string; name: string; client: string; device: string }[] = [], browserSessions = new Map<string, number>();
-  const matrix = new Map<string, any>(); // "GET path" -> answer
+  const matrix = new Map<string, any>(); // "GET path" -> answer, or a function of the session
   const acts: { name: string; scope: string }[] = [];
 
   const ctx: Context = {
@@ -38,7 +38,7 @@ export async function service(options: { dailyLimit?: number } = {}) {
     },
     messages: {
       whoami: async (a) => { const [client, n, device] = a.replace('Bearer ', '').split(':'); return sessions.some((s) => s.name === n && s.device === device && s.client === (client === 'web' ? 'web' : 'android')) ? { name: n!, device: device! } : null; },
-      request: async (_, method, path) => matrix.get(`${method} ${path}`) ?? null,
+      request: async (token, method, path) => { const answer = matrix.get(`${method} ${path}`) ?? matrix.get(`${method} ${path.split('?')[0]}`); return (typeof answer === 'function' ? answer(token) : answer) ?? null; },
     },
     sms: { send: async (phone, code) => { sent.push({ phone, code }); } },
     vault: undefined as any,

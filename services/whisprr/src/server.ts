@@ -4,6 +4,7 @@ import { APPROVAL_COOKIE, approveBrowser, confirmApproval, finishApproval, listB
 import { requirePhone, type Context } from './context.ts';
 import { checkUsername, editProfile, MAX_PHOTO_BYTES, ownPhoto, ownProfile, removePhoto, setPhoto } from './directory.ts';
 import { Refused } from './errors.ts';
+import { findPerson, peopleIn, photoIn } from './people.ts';
 import { identityProvider } from './provider.ts';
 import { forgetOldBackups, oldBackups, startFresh } from './recovery.ts';
 import { completeLogin, requestCode, verifyCode } from './registration.ts';
@@ -52,6 +53,10 @@ export function buildServer(ctx: Context) {
   app.put('/v1/profile/photo', { bodyLimit: MAX_PHOTO_BYTES }, async (req) => setPhoto(ctx, await phone(req), req.body));
   app.delete('/v1/profile/photo', async (req) => removePhoto(ctx, await phone(req)));
   app.get<{ Params: { name: string } }>('/v1/usernames/:name', async (req) => checkUsername(ctx, await phone(req), req.params.name));
+
+  app.get<{ Params: { username: string } }>('/v1/people/:username', async (req) => findPerson(ctx, await phone(req), req.params.username));
+  app.post('/v1/chats/people', async (req) => peopleIn(ctx, await phone(req), body(req)));
+  app.get<{ Params: { chat: string } }>('/v1/chats/:chat/photo', async (req, reply) => reply.type('image/jpeg').send(await photoIn(ctx, await phone(req), req.params.chat)));
 
   app.post('/v1/devices/approvals', async (req) => approveBrowser(ctx, await phone(req), body(req)));
   app.post('/v1/devices/approvals/complete', async (req) => finishApproval(ctx, await phone(req)));

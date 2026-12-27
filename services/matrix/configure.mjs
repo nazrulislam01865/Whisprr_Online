@@ -40,6 +40,8 @@ write('homeserver.yaml', {
   // QR linking, and the stand-by device, which can be switched off here (CR-27).
   experimental_features: { msc4108_enabled: true, msc3814_enabled: process.env.STANDBY !== '0' },
   matrix_authentication_service: { enabled: true, endpoint: 'http://login:8080/', secret: s.shared },
+  // The rules for every chat (ADR-16). Synapse does not start without them.
+  modules: [{ module: 'whisprr_policy.Policy', config: {} }],
 });
 
 const providerKey = createPrivateKey(pem('ec', { namedCurve: 'P-256' }));

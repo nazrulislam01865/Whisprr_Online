@@ -14,7 +14,7 @@ export const MAX_PHOTO_BYTES = 300_000;
 const RESERVED = new Set(['about', 'account', 'admin', 'administrator', 'abuse', 'api', 'billing', 'bot', 'contact', 'deleted', 'everyone', 'help', 'helpdesk', 'info', 'legal', 'mod', 'moderator', 'news', 'nobody', 'null', 'official', 'owner', 'privacy', 'root', 'safety', 'security', 'service', 'settings', 'staff', 'support', 'system', 'team', 'terms', 'undefined', 'verify', 'web']);
 const isReserved = (name: string) => RESERVED.has(name) || /wh[i1]sp+r+/.test(name.replaceAll('_', ''));
 
-function readUsername(input: unknown): string {
+export function readUsername(input: unknown): string {
   const name = String(input ?? '').trim().replace(/^@/, '').toLowerCase();
   if (!/^[a-z][a-z0-9_]{2,29}$/.test(name)) throw new Refused(400, 'invalid_username', 'Use 3 to 30 letters, numbers or underscores, starting with a letter.');
   return name;
@@ -29,7 +29,7 @@ function readText(input: unknown, max: number, lines: boolean): string | null {
   return [...characters.segment(text)].length <= max ? text : null;
 }
 
-async function limit(ctx: Context, name: string, max: number) {
+export async function limit(ctx: Context, name: string, max: number) {
   const hour = new Date(Math.floor(ctx.now().getTime() / 3_600_000) * 3_600_000);
   const { used } = (await ctx.db.query('INSERT INTO limits VALUES ($1, $2, 1) ON CONFLICT (name, hour) DO UPDATE SET used = limits.used + 1 RETURNING used', [name, hour])).rows[0];
   if (used > max) throw new Refused(429, 'too_many_requests', 'Please wait a while and try again.', { retryAfter: Math.ceil((hour.getTime() + 3_600_000 - ctx.now().getTime()) / 1000) });
