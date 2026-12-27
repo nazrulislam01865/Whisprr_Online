@@ -19,7 +19,7 @@
 | ADR-13 | Put Matrix behind one connector in each app | Limits the effect of library changes | Using it throughout the code |
 | ADR-14 | Replace three authentication service pages so that login and browser approval need no extra tap | Removes the extra taps and prevents a leftover session opening the wrong account (PT-04, PT-02) | Standard page, or a hosted sign-in page |
 | ADR-15 | Tie each login ticket to the app's own request | A stolen ticket is useless | A ticket anyone could use |
-| ADR-16 | Set chat history to `joined` in every chat, and lock the history and encryption settings | With Matrix's usual setting, apps give newcomers the keys to earlier messages (PT-01) | Matrix's usual `shared` setting |
+| ADR-16 | Set chat history to `joined` in groups and `invited` in one-to-one chats, and lock the history and encryption settings | With Matrix's usual setting, apps give newcomers the keys to earlier messages (PT-01). In one-to-one chats, a new person must be able to read the first message after accepting (CR-28) | Matrix's usual `shared` setting |
 | ADR-17 | Give every account an encrypted key backup | Linked browsers need it for full history, even when recovery was skipped | A backup only when recovery is on |
 | ADR-18 | The phone approves a browser with a one-time ticket from the Whisprr service | The phone's browser is not signed in to the authentication service, so approval would otherwise need another SMS code (PT-02) | A second SMS code, or a browser that stays signed in |
 | ADR-19 | The Whisprr service sets aside the locked key backup before a new phone is signed in | A thief who takes over the number could delete a copy that the signed-in phone can reach (PT-03) | Leaving the old copy in Synapse |
@@ -28,7 +28,14 @@
 
 The policy module uses hooks that Synapse documents without an "experimental" warning: `user_may_invite`, `user_may_join_room`, `user_may_create_room` and `check_event_for_spam`. It avoids `check_event_allowed` and `user_may_send_state_event`, which are marked experimental (S-38).
 
-The lock in ADR-16 needs two hooks: `user_may_create_room` refuses a new chat with the wrong settings, and `check_event_for_spam` refuses later changes. Synapse's code passes both kinds of request through these hooks, but the lock has not been tested yet.
+The lock in ADR-16 is in `services/policy/`. Automated tests act as a modified app against the real Synapse on every push:
+
+- **New chats** without encryption or with another history setting are refused.
+- **Later changes** to the history, encryption or access settings are refused.
+- **A third person** cannot be added to a one-to-one chat, by invitation or by joining. The server recognises a one-to-one chat by its history setting.
+- **Two ways around the hooks** were found in Synapse's code and closed: invitations by email or phone number, and replacing a chat with a new version of it.
+
+One small gap remains. Someone who is invited, and already knows the exact internal ID of a message, can fetch that message's encrypted form before accepting. The server never shows them the ID.
 
 ### Known limits in Synapse
 
@@ -40,7 +47,7 @@ The lock in ADR-16 needs two hooks: `user_may_create_room` refuses a new chat wi
 
 ## Requirement changes
 
-The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-12-26 (D-21), and CR-15 to CR-27 on the same day (D-24, D-25, D-27, D-28, D-30, D-31). The documents have been updated.
+The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-12-26 (D-21), CR-15 to CR-27 on the same day (D-24, D-25, D-27, D-28, D-30, D-31), and CR-28 on 2026-12-27 (D-34). The documents have been updated.
 
 | ID | Affects | Change |
 |---|---|---|
@@ -50,7 +57,7 @@ The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-1
 | CR-12 | ADR-02, sign-up flow | Use two custom login pages, retested with every authentication service update |
 | CR-13 | Sign-up flow | Tie tickets to the app's request, and add a "login complete" step |
 | CR-14 | Security | Block unknown apps from registering with the authentication service |
-| CR-15 | FR-GRP-09 | Every chat is created with history set to `joined`. The policy module refuses chats created without these settings, and later changes to the history or encryption settings |
+| CR-15 | FR-GRP-09 | Every chat is created with history set to `joined` (one-to-one chats: see CR-28). The policy module refuses chats created without these settings, and later changes to the history or encryption settings |
 | CR-16 | ADR-10 | Both apps send only to signed devices and hide messages from unsigned ones, with an automated test in every release |
 | CR-17 | Operations | Raise the message and invitation limits to suit chat, and add people to large groups in batches |
 | CR-18 | FR-BAK-01, FR-BAK-03, FR-BAK-08 | Always keep an encrypted copy of message keys. Turning recovery off stops the recovery key, not the copy |
@@ -63,11 +70,6 @@ The owner accepted CR-09 to CR-11 on 2026-12-25 (D-17), CR-12 to CR-14 on 2026-1
 | CR-25 | Whisprr service, data kept | The service sets the locked copy aside before a new phone is signed in, deletes it after 30 days, and gives a one-time permission to start fresh |
 | CR-26 | FR-BAK-05, US-02 | Ask for the recovery key straight after the SMS code, warn about messages that may stay locked, and suggest linking a browser. The stand-by device was tested first, then added by CR-27 |
 | CR-27 | FR-BAK-05, US-02, operations | Add the stand-by device for people who turn recovery on, using our own steps and behind a switch. Test it in every release, and report the server fault to Synapse's developers |
-
-**Proposed, not accepted yet (Q-35):**
-
-| ID | Affects | Change |
-|---|---|---|
 | CR-28 | CR-15, ADR-16, FR-PRV-06, [contact someone new](key-flows.md#contact-someone-new) | In one-to-one chats only, set history to `invited`, so that a new person can read the first message after accepting. Groups stay on `joined`. The policy module refuses to add a third person to a one-to-one chat |
 
 With `joined`, a message sent before the other person accepts can never be read by them. This was tested on 2026-12-26 with two contacts on the local system: unreadable in 2 of 2 runs with `joined`, readable after accepting in 2 of 2 runs with `invited`, and never visible before accepting.
@@ -96,4 +98,4 @@ With `joined`, a message sent before the other person accepts can never be read 
 | Q-28 | Answered (D-18) | What if someone forgets their registration PIN? | Allow registration after 7 days without use of the PIN |
 | Q-29 | High | Which internet domain will the product use? | Choose before the first real account, as it is hard to change |
 
-Three technical points remain to be checked in the prototypes: which push gateway to use, including its licence and Web Push support, the login step on a real Android phone, and the lock on chat history and encryption settings (ADR-16).
+Two technical points remain to be checked in the prototypes: which push gateway to use, including its licence and Web Push support, and the login step on a real Android phone.

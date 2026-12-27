@@ -132,7 +132,9 @@ This protects against a mistaken tap, and against someone who takes over the pho
 1. A finds B by exact username or contact matching, and writes a message.
 2. The policy module checks blocks and limits, then allows an invitation.
 3. If A is not in B's contacts, B sees a **message request** showing A's name and username only.
-4. B accepts, blocks or reports. After accepting, B can read A's messages.
+4. B accepts, declines, blocks or reports. After accepting, B can read the messages that A sent since the invitation, because one-to-one chats have their history set to `invited` (ADR-16).
+
+A is not told about a decline. A's chat keeps saying that B hasn't accepted yet. The server limits how often one person can be invited: 5 times quickly, then about once every 6 minutes.
 
 ## Add someone to a group
 

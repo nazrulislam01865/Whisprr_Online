@@ -60,6 +60,7 @@ Whisprr Online is a private chat application for Android and the web. This folde
 | D-31 | 2026-12-26 | The stand-by device (CR-27) is added to the design for people who turn recovery on, behind a switch so it can be turned off. | Owner |
 | D-32 | 2026-12-26 | The owner builds alone with Claude. A lawyer is engaged later. Running costs are not decided yet. | Owner |
 | D-33 | 2026-12-26 | Development of Stage 2 starts before checkpoint GT-2. Until the legal answers arrive there are no real users, no phone numbers of other people and no public launch. If PT-01 or PT-03 fails on a real phone, development stops for a decision. | Owner |
+| D-34 | 2026-12-27 | In one-to-one chats, a new person can read the first message after accepting (CR-28). Groups keep their rule. | Owner |
 
 ## Working rules
 

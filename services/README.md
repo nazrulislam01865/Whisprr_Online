@@ -4,7 +4,8 @@
 |---|---|
 | `whisprr/` | The Whisprr service: phone sign-in, profiles and usernames, linked browsers and recovery. TypeScript on Node.js, with PostgreSQL |
 | `matrix/` | Settings for the message server, login server and gateway, the custom login pages, and the local system |
-| `e2e/` | Sign-in tests with a real browser against the local system |
+| `policy/` | The chat rules that the message server enforces, such as encryption that cannot be turned off. Python, loaded by Synapse |
+| `e2e/` | Tests against the local system: sign-in with a real browser, the chat rules, and finding people |
 
 ## Run the local system
 
@@ -34,7 +35,7 @@ docker run -d --rm --name whisprr-test-db -e POSTGRES_PASSWORD=test -p 127.0.0.1
 cd services/whisprr && npm ci && npm run check && npm test
 ```
 
-The sign-in tests need the local system, Node.js 22.18 or newer, and Playwright with Chromium installed globally:
+The tests against the local system need the local system, Node.js 22.18 or newer, and Playwright with Chromium installed globally:
 
 ```bash
 cd services/e2e && NODE_PATH=$(npm root -g) npm test
