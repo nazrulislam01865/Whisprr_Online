@@ -44,7 +44,7 @@
 | Phone field and lookup keys | Server secret store, separate from the database | Protect stored phone numbers |
 | Service secrets | Server secret store | Connect services; changed regularly |
 
-**Chat keys** change when a member or device leaves, and after 100 messages or 7 days (proposed), whichever comes first. New members receive only the current and later keys. This depends on every chat having its history set to `joined`; with Matrix's usual setting, apps also pass on earlier keys. The policy module locks this setting, even for group admins.
+**Chat keys** change when a member or device leaves, and after 100 messages or 7 days (proposed), whichever comes first. New members receive only the current and later keys. This depends on every group having its history set to `joined`; with Matrix's usual setting, apps also pass on earlier keys. One-to-one chats use `invited`, so that a new person can read the first message after accepting (CR-28), and nobody else can be added to them. The policy module locks this setting, even for group admins.
 
 **Unsigned devices:** apps do not send messages to a device that its owner has not signed. They also hide messages that come from one. This closes the easiest way for a server to add a secret listener. Both apps must turn this on, because it is not the libraries' default.
 

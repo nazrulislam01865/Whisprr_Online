@@ -19,7 +19,7 @@ export async function service(options: { dailyLimit?: number } = {}) {
   let time = Date.parse('2026-12-26T10:00:00Z');
   // name -> sessions; token "phone:<name>:<device>" or "web:<name>:<device>"
   const sessions: { id: string; name: string; client: string; device: string }[] = [], browserSessions = new Map<string, number>();
-  const matrix = new Map<string, any>(); // "GET path" -> answer
+  const matrix = new Map<string, any>(); // "GET path" -> answer, or a function of the session
   const acts: { name: string; scope: string }[] = [];
 
   const ctx: Context = {
@@ -38,7 +38,7 @@ export async function service(options: { dailyLimit?: number } = {}) {
     },
     messages: {
       whoami: async (a) => { const [client, n, device] = a.replace('Bearer ', '').split(':'); return sessions.some((s) => s.name === n && s.device === device && s.client === (client === 'web' ? 'web' : 'android')) ? { name: n!, device: device! } : null; },
-      request: async (_, method, path) => matrix.get(`${method} ${path}`) ?? null,
+      request: async (token, method, path) => { const answer = matrix.get(`${method} ${path}`) ?? matrix.get(`${method} ${path.split('?')[0]}`); return (typeof answer === 'function' ? answer(token) : answer) ?? null; },
     },
     sms: { send: async (phone, code) => { sent.push({ phone, code }); } },
     vault: undefined as any,
@@ -49,9 +49,9 @@ export async function service(options: { dailyLimit?: number } = {}) {
   await migrate(ctx.db);
   const app = buildServer(ctx);
 
-  const call = async (method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown, token?: string, network = '203.0.113.1') => {
-    const r = await app.inject({ method, url: path, payload: body as any, headers: { 'x-forwarded-for': network, ...(token ? { authorization: 'Bearer ' + token } : {}) } });
-    return { status: r.statusCode, body: r.headers['content-type']?.toString().includes('json') ? r.json() : r.body, headers: r.headers };
+  const call = async (method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown, token?: string, network = '203.0.113.1') => {
+    const r = await app.inject({ method, url: path, payload: body as any, headers: { ...(Buffer.isBuffer(body) ? { 'content-type': 'image/jpeg' } : {}), 'x-forwarded-for': network, ...(token ? { authorization: 'Bearer ' + token } : {}) } });
+    return { status: r.statusCode, body: r.headers['content-type']?.toString().includes('json') ? r.json() : r.body, bytes: r.rawPayload, headers: r.headers };
   };
   return {
     ctx, app, call, sent, logs, sessions, browserSessions, matrix, acts,
@@ -62,6 +62,12 @@ export async function service(options: { dailyLimit?: number } = {}) {
       return (await call('POST', '/v1/registration/verify', { phone, code: sent.at(-1)!.code, challenge })).body.ticket as string;
     },
     signIn(n: string, client: 'android' | 'web', device: string) { sessions.push({ id: `${client}-${device}`, name: n, client, device }); return `${client === 'web' ? 'web' : 'phone'}:${n}:${device}`; },
+    /** A new account with its phone. Returns the phone's session. */
+    async person(phone: string) {
+      await this.ticket(phone);
+      const { matrix_name } = (await ctx.db.query('SELECT matrix_name FROM accounts WHERE phone_lookup = $1', [ctx.vault.lookup('phone', phone)])).rows[0];
+      return this.signIn(matrix_name, 'android', 'P' + phone.slice(-4));
+    },
     accountName: async () => (await ctx.db.query('SELECT matrix_name FROM accounts ORDER BY created_at LIMIT 1')).rows[0].matrix_name as string,
     async close() { await app.close(); await ctx.db.end(); await admin.query(`DROP DATABASE ${name} WITH (FORCE)`); await admin.end(); },
   };

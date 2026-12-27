@@ -10,8 +10,8 @@ services:
   synapse:
     image: matrixdotorg/synapse:v1.167.1
     depends_on: { postgres: { condition: service_healthy } }
-    environment: { UID: "0", GID: "0", SYNAPSE_CONFIG_PATH: /config/homeserver.yaml }
-    volumes: ["./.run/config:/config:ro", "media:/data"]
+    environment: { UID: "0", GID: "0", SYNAPSE_CONFIG_PATH: /config/homeserver.yaml, PYTHONPATH: /policy, PYTHONDONTWRITEBYTECODE: "1" }
+    volumes: ["./.run/config:/config:ro", "../policy:/policy:ro", "media:/data"]
   login:
     image: matrixdotorg/synapse:v1.167.1 # only as a base that has certificates; the program itself is in .run/login
     depends_on: { postgres: { condition: service_healthy } }

@@ -23,7 +23,7 @@ export function messageServer(url: string, serverName: string): MessageServer {
         body: body === undefined ? undefined : JSON.stringify(body),
       });
       if (r.status === 404) return null;
-      if (!r.ok) throw new Error(`message server ${method} ${r.status}`);
+      if (!r.ok) throw Object.assign(new Error(`message server ${method} ${r.status}`), { status: r.status });
       return r.json();
     },
   };

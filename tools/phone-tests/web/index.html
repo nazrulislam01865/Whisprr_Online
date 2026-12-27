@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Link a browser (test page)</title>
+<style>
+  body { margin: 0; background: #101315; color: #f1f5f2; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 24px; }
+  canvas { background: #fff; border-radius: 16px; display: block; margin: 24px 0; }
+  input, button { font: inherit; min-height: 48px; border-radius: 16px; padding: 0 16px; box-sizing: border-box; }
+  input { width: 96px; background: #181d20; color: inherit; border: 1px solid #6f7e82; }
+  button { background: #d9f982; color: #131a11; border: 0; font-weight: 700; }
+  li { margin: 4px 0; overflow-wrap: anywhere; } [hidden] { display: none !important; } .numbers { font-size: 32px; font-weight: 700; }
+</style>
+<main>
+  <h1>Link a browser</h1>
+  <p id="status" role="status">Loading</p>
+  <canvas id="code" hidden></canvas>
+  <form id="check" hidden><label>Number shown on the phone <input id="number" inputmode="numeric" autocomplete="off" maxlength="2"></label> <button>Continue</button></form>
+  <div id="approve" hidden><p>Your phone asks to be approved. Do both screens show these numbers?</p><p class="numbers" id="numbers"></p><button id="same">Yes, the same</button></div>
+  <ul id="messages"></ul>
+</main>
+<script type="module" src="/app.js"></script>
+</html>

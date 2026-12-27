@@ -84,6 +84,14 @@ erDiagram
 | Delete for everyone | Standard removal |
 | Pin, mute, archive | Standard per-user chat settings, visible to the server |
 
+The delivered signal has the type `online.whisprr.delivered.v1`. For each chat it holds the server time of the latest message that has arrived and can be read, so one signal covers all earlier messages and a lost one is replaced by the next:
+
+```json
+{ "v": 1, "upTo": { "<chat ID>": 1798300000000 } }
+```
+
+It is sent only in chats that the person has accepted. A chat counts only signals from its own other member.
+
 Custom formats use the product's own prefix and a version number, so old apps can ignore what they do not understand. The link in a reaction stays visible so that the server does not treat reactions as new messages and wake phones needlessly.
 
 ## Whisprr service API
@@ -95,8 +103,9 @@ JSON over HTTPS, versioned under `/v1`, and described in an OpenAPI file from wh
 | `/v1/registration` | Request a code, verify it, get a login ticket, report that login is complete |
 | `/v1/account` | View, change number, set PIN, delete |
 | `/v1/web-deletion` | Delete an account without the app |
-| `/v1/profile`, `/v1/usernames` | Edit own profile, check a name, find an exact username |
-| `/v1/people` | View profiles in a batch, filtered by privacy rules |
+| `/v1/profile`, `/v1/usernames` | Edit own profile, check a name |
+| `/v1/people/{username}` | Find someone by exact username. Returns the ID, name and username, never a phone number. 60 searches an hour |
+| `/v1/chats/people`, `/v1/chats/{chat}/photo` | Name and username of the other person in up to 20 of the user's own chats, and their photo once both are in the chat |
 | `/v1/contacts`, `/v1/contacts/match` | List, add, remove, match, erase matching data |
 | `/v1/blocks`, `/v1/privacy` | Read and change |
 | `/v1/presence` | Report activity, read last seen for allowed people |

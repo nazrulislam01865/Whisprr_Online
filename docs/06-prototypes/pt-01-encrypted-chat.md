@@ -55,7 +55,7 @@ The owner accepted these on 2026-12-26 (D-24), and the architecture has been upd
 | CR-16 | ADR-10 | Both apps send only to signed devices, and hide messages from unsigned ones. An automated test checks this in every release |
 | CR-17 | [Operations](../04-system-architecture/operations.md) | Raise the server's message and invitation limits to suit chat, and add people to large groups in batches |
 
-The lock in CR-15 has not been tested. The policy module does not exist yet.
+The lock in CR-15 was built and tested later, in `services/policy/`. One-to-one chats now use `invited` (CR-28).
 
 ## Limits
 

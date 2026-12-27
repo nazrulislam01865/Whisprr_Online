@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import pg from 'pg';
+import { NAME_HELD } from './directory.ts';
 
 export type Db = pg.Pool;
 export type Queryable = Pick<pg.Pool, 'query'>;
@@ -47,4 +48,6 @@ export async function removeExpired(db: Db, now: Date): Promise<void> {
     await db.query(`DELETE FROM ${table} WHERE expires_at <= $1`, [now]);
   }
   await db.query('DELETE FROM sms_sends WHERE sent_at < $1', [new Date(now.getTime() - 86_400_000)]);
+  await db.query('DELETE FROM limits WHERE hour < $1', [new Date(now.getTime() - 3_600_000)]);
+  await db.query('DELETE FROM usernames WHERE released_at <= $1', [new Date(now.getTime() - NAME_HELD)]);
 }
